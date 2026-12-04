@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluckero — Profil anonyme</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="cfcd6175bcc436ed===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#133D2A',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#0C291C',
+        'on-primary-dark': '#FFFFFF',
+        'primary-tint': '#E6EFEA',
+        'on-primary-tint': '#133D2A',
+        'background': '#F7F7F4',
+        'on-background': '#141A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#141A17',
+        'surface-container-low': '#F0F2EE',
+        'on-surface-container-low': '#141A17',
+        'surface-container': '#E5EAE6',
+        'on-surface-container': '#141A17',
+        'on-surface-variant': '#525C57',
+        'outline': '#6E7873',
+        'border': '#E1E5E2',
+        'success': '#1A7449',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E5F3EC',
+        'on-success-tint': '#105232',
+        'warning': '#D99A32',
+        'on-warning': '#141A17',
+        'warning-tint': '#FBF2DF',
+        'on-warning-tint': '#6E4B0D',
+        'error': '#D94A54',
+        'on-error': '#121212',
+        'error-tint': '#FDECEE',
+        'on-error-tint': '#9E252E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Bitter"', 'sans-serif'],
+        'headline': ['"Bitter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen w-full max-w-[680px] mx-auto flex flex-col bg-background">
+
+    <!-- Contextual Detail Header -->
+    <header class="sticky top-0 z-30 bg-background border-b border-border px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <a href="../cercle/CercleAnnuaire.html" aria-label="Retour au Cercle" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface border border-border text-on-surface hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Profil anonyme</span>
+      <button type="button" aria-label="Options du profil" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface border border-border text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+      </button>
+    </header>
+
+    <!-- Main Profile Content -->
+    <main class="flex-1 px-page-margin pt-gutter-xl pb-28 flex flex-col gap-section">
+
+      <!-- Identity Header (Anonymous) -->
+      <section class="bg-surface border border-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-lg">
+          <div class="w-16 h-16 rounded-full overflow-hidden border border-border bg-primary-tint shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA64Vde2Q4VZSOICE_8nr51WJZbeyO3BvZErMyftWBP9eDD4kmcNuJ44sr3tUb7Sk6L9-f4BKiM3a0Gw9vStydvvKG0YbQ12jJQ9DfMajSEyJWKuo95kQIZmcbAVPpjp_fM2G1hQdS0XZncSRiSF85dMaYKlPPJ4o35blv66p89JYG5pRhv9MqHB5XMjrp_rUPZcXW99WQAJaNCjG6IniKi_h2MkWe_L1egZnDx5cV7fHe6swtGRVT_6y4" alt="Avatar abstrait de Kintsugi_Data" class="w-full h-full object-cover" data-stitch-original-src="c6b0de1b746d2586===../../images/avatar_abstract_3.jpg">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Kintsugi_Data</h1>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Identité protégée · Membre depuis 2025</span>
+          </div>
+        </div>
+
+        <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+          J&#39;accompagne des administrations publiques dans l&#39;audit de systèmes algorithmiques et la gouvernance responsable des données.
+        </p>
+
+        <!-- Two Distinct Actions: Discuss freely vs Optional Reveal -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
+          <button type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-xl py-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-primary-dark">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat_bubble_outline</span>
+            <span data-design-text-token="label-lg">Demander à discuter</span>
+          </button>
+
+          <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-md rounded-md bg-surface text-on-surface border border-border font-label text-label-lg transition-colors duration-state-change hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+            <span data-design-text-token="label-lg">Demander un Reveal</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Expertises & Validation Status -->
+      <section aria-labelledby="profil-expertises" class="flex flex-col gap-gutter-md">
+        <h2 id="profil-expertises" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Expertises</h2>
+
+        <div class="bg-surface border border-border rounded-lg divide-y divide-border">
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Éthique &amp; Audit IA</span>
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Évaluation de biais et conformité</span>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-tint text-on-success-tint font-label text-label-sm shrink-0">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+              <span data-design-text-token="label-sm">Évaluée</span>
+            </span>
+          </div>
+
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Gouvernance Data</span>
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Architecture et souveraineté</span>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-tint text-on-primary-tint font-label text-label-sm shrink-0">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">task_alt</span>
+              <span data-design-text-token="label-sm">Justifiée</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Anonymous Experiences -->
+      <section aria-labelledby="profil-experiences" class="flex flex-col gap-gutter-md">
+        <h2 id="profil-experiences" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Expériences anonymisées</h2>
+        <div class="bg-surface border border-border rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Direction d&#39;audit algorithmique · Secteur public</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">5 ans · Mission nationale</span>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Mise en place d&#39;un protocole d&#39;explicabilité pour 14 services numériques à fort impact citoyen.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interests & Recent Contributions -->
+      <section aria-labelledby="profil-interets" class="flex flex-col gap-gutter-md">
+        <h2 id="profil-interets" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Centres d&#39;intérêt</h2>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <span class="font-label text-label-md bg-surface border border-border text-on-surface px-gutter-md py-gutter-xs rounded-full" data-design-text-token="label-md">Communs numériques</span>
+          <span class="font-label text-label-md bg-surface border border-border text-on-surface px-gutter-md py-gutter-xs rounded-full" data-design-text-token="label-md">Transparence publique</span>
+          <span class="font-label text-label-md bg-surface border border-border text-on-surface px-gutter-md py-gutter-xs rounded-full" data-design-text-token="label-md">Statistiques appliquées</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Shared Shell, Cercle Active) -->
+    <nav aria-label="Navigation principale" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[680px] z-30 bg-surface border-t border-border px-gutter-sm py-gutter-xs">
+      <ul class="grid grid-cols-4 items-center">
+        <li>
+          <a href="../home/HomePrincipal.html" class="flex flex-col items-center justify-center gap-gutter-xs min-h-[52px] rounded-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="../archive/ArchivePrincipal.html" class="flex flex-col items-center justify-center gap-gutter-xs min-h-[52px] rounded-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">inventory_2</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Archive</span>
+          </a>
+        </li>
+        <li>
+          <a href="../cercle/CercleAnnuaire.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs min-h-[52px] rounded-md text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">group</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Cercle</span>
+          </a>
+        </li>
+        <li>
+          <a href="../mon-compte/MonCompte.html" class="flex flex-col items-center justify-center gap-gutter-xs min-h-[52px] rounded-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Mon compte</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,754 @@
+FLUCKERO
+Cahier des charges fonctionnel — MVP
+Version : 1.0 — Décembre 2026 Type de produit : Réseau social professionnel anonyme Approche : Mobile First Langues : Français et anglais
+1. Présentation du projet
+1.1. Concept
+Fluckero est un réseau social professionnel anonyme qui permet aux personnes de se faire remarquer par leurs idées, leurs compétences, leurs expériences et leurs contributions plutôt que par leur identité ou leur CV.
+La plateforme propose un environnement dans lequel les utilisateurs peuvent échanger librement sous pseudonyme, découvrir des profils professionnels anonymes, partager leurs connaissances et établir des relations.
+Contrairement aux réseaux professionnels traditionnels, Fluckero ne place pas l'identité personnelle au centre des interactions.
+Les membres peuvent discuter sans révéler leur identité réelle. Ils peuvent ensuite choisir mutuellement de faire un Reveal pour découvrir leurs identités et approfondir leur relation.
+La plateforme cherche également à instaurer un climat de confiance grâce à un système de vérification des compétences et des expériences, sans rendre publics les documents personnels utilisés pour ces vérifications.
+1.2. Vision
+Créer un espace professionnel où la valeur d'une personne est d'abord reconnue à travers ce qu'elle pense, sait faire et apporte aux autres.
+Fluckero repose sur quatre principes :
+
+
+Liberté : pouvoir s'exprimer sans pression liée à son identité.
+
+Authenticité : favoriser les échanges sincères et constructifs.
+
+Confiance : donner de la crédibilité aux compétences et aux expériences déclarées.
+
+Connexion : permettre de créer des relations professionnelles avant de connaître l'identité réelle des personnes.
+1.3. Objectifs du MVP
+La première version doit permettre de valider les hypothèses suivantes :
+
+
+Les utilisateurs sont intéressés par des discussions professionnelles sous pseudonyme.
+
+Une expérience sans fil d'actualité infini peut encourager une participation régulière.
+
+Les profils anonymes permettent de découvrir des personnes intéressantes autrement que par leur CV.
+
+La vérification des compétences apporte davantage de confiance.
+
+Les membres souhaitent pouvoir discuter sans devoir révéler leur identité.
+
+Le mécanisme de Reveal peut favoriser des relations professionnelles plus approfondies.
+2. Plateformes et navigation
+2.1. Approche Mobile First
+Le MVP sera développé en priorité pour les smartphones.
+L'architecture et l'expérience utilisateur devront néanmoins permettre une extension future vers :
+
+
+Web.
+
+Desktop.
+La première livraison ne nécessite pas de développer immédiatement ces versions.
+2.2. Navigation principale
+L'application comporte quatre onglets dans une Bottom Navigation Bar :
+
+
+Home
+
+Archive
+
+Cercle
+
+Mon compte
+La messagerie sera accessible depuis un raccourci dédié dans l'interface, par exemple une icône de messages dans l'en-tête, sans ajouter un cinquième onglet à la navigation principale.
+3. Home
+La page Home constitue le point d'entrée principal de Fluckero.
+Elle ne doit pas reproduire le fonctionnement d'un réseau social classique avec un flux chronologique infini.
+L'objectif est de proposer une sélection limitée de contenus qui encouragent les échanges et la découverte.
+3.1. Question du jour
+Chaque jour, une question est proposée à la communauté.
+Les questions peuvent concerner différents domaines :
+
+
+Entrepreneuriat.
+
+Technologie.
+
+Carrière.
+
+Management.
+
+Innovation.
+
+Expérience professionnelle.
+
+Développement personnel et professionnel.
+Fonctionnalités :
+
+
+Afficher la question du jour.
+
+Permettre aux membres de publier une réponse sous pseudonyme.
+
+Consulter les réponses des autres membres.
+
+Commenter une réponse.
+
+Consulter les discussions associées.
+
+Enregistrer une réponse en favori.
+Les réponses doivent être accessibles sans obligation de révéler l'identité de leur auteur.
+3.2. Actualités et sujets à découvrir
+Proposer une sélection d'actualités ou de sujets susceptibles d'intéresser la communauté.
+Fonctionnalités :
+
+
+Affichage d'une sélection éditoriale.
+
+Consultation des sujets.
+
+Accès aux discussions associées lorsqu'elles existent.
+La sélection pourra être administrée manuellement dans le MVP.
+3.3. Contributions à découvrir
+Mettre en avant certaines réponses ou contributions particulièrement intéressantes.
+Les critères de sélection pourront inclure :
+
+
+Pertinence.
+
+Qualité de l'argumentation.
+
+Utilité pour la communauté.
+
+Originalité.
+
+Qualité des échanges générés.
+L'objectif n'est pas de récompenser uniquement la popularité, mais de valoriser les contributions utiles.
+3.4. Consultation des pseudonymes
+Chaque contribution est associée à un pseudonyme.
+En cliquant sur celui-ci, l'utilisateur peut accéder à la fiche anonyme de son auteur, sans découvrir automatiquement son identité réelle.
+4. Archive
+L'Archive est un espace personnel permettant de retrouver les contenus importants.
+Fonctionnalités :
+
+
+Historique des questions du jour.
+
+Consultation des anciennes discussions.
+
+Historique de ses propres réponses et commentaires.
+
+Consultation des contenus enregistrés en favoris.
+
+Accès aux discussions suivies.
+L'objectif est de donner une durée de vie aux échanges et de faciliter la recherche de contenus intéressants.
+5. Cercle
+Le Cercle est l'annuaire des membres de Fluckero.
+Il permet de découvrir des personnes à travers leurs compétences, leurs expériences, leurs expertises et leurs centres d'intérêt, sans exposer automatiquement leur identité réelle.
+5.1. Annuaire des membres
+Chaque membre possède une fiche anonyme.
+Cette fiche peut contenir :
+
+
+Un pseudonyme.
+
+Une présentation personnelle.
+
+Ses compétences.
+
+Ses domaines d'expertise.
+
+Ses centres d'intérêt.
+
+Ses secteurs d'activité.
+
+Ses expériences professionnelles présentées sous forme anonyme.
+
+Les compétences ayant fait l'objet d'une vérification.
+Les informations visibles sont celles que le membre choisit de partager, sous réserve des règles de confidentialité de la plateforme.
+5.2. Consultation des profils
+En cliquant sur un pseudonyme, l'utilisateur peut consulter sa fiche anonyme.
+La fiche ne doit pas exposer :
+
+
+Le nom réel.
+
+Les coordonnées personnelles.
+
+Les documents justificatifs.
+
+Les informations confidentielles.
+
+Les éléments permettant de retrouver directement son identité, sauf ceux volontairement partagés.
+La fiche peut afficher des indicateurs de validation des compétences.
+5.3. Recherche et découverte
+Fonctionnalités :
+
+
+Rechercher un membre par compétence.
+
+Filtrer par domaine d'expertise.
+
+Filtrer par secteur d'activité.
+
+Découvrir des profils anonymes.
+
+Consulter les informations professionnelles autorisées.
+La recherche doit permettre de découvrir des profils pertinents sans nécessiter la connaissance de leur identité réelle.
+6. Identité et pseudonymat
+L'identité réelle et l'identité utilisée dans les interactions doivent être clairement séparées.
+6.1. Identité réelle
+Elle correspond aux informations personnelles nécessaires à la gestion du compte et, le cas échéant, à la vérification des compétences.
+Ces informations sont privées et ne doivent pas être accessibles aux autres membres par défaut.
+6.2. Identité anonyme
+Chaque membre dispose d'un pseudonyme qui sert à :
+
+
+Publier des réponses.
+
+Commenter les contributions.
+
+Participer aux discussions.
+
+Utiliser la messagerie.
+
+Être découvert dans le Cercle.
+Le pseudonyme doit rester stable afin de permettre aux membres de reconnaître les contributions d'une même personne.
+6.3. Profil anonyme
+Le profil anonyme constitue la présentation professionnelle publique du membre.
+Il est indépendant de son identité réelle et doit pouvoir être consulté sans Reveal.
+7. Vérification des compétences et des expériences
+La crédibilité des compétences constitue un élément central de Fluckero.
+La plateforme doit permettre aux membres de déclarer leurs compétences tout en donnant aux autres utilisateurs des indications fiables sur leur niveau de vérification.
+L'objectif est de ne pas reproduire le fonctionnement d'un CV public classique.
+7.1. Déclaration des compétences
+Chaque membre peut renseigner :
+
+
+Ses compétences techniques.
+
+Ses compétences fonctionnelles.
+
+Ses domaines d'expertise.
+
+Ses expériences.
+
+Ses réalisations.
+
+Ses certifications éventuelles.
+Ces informations peuvent être déclarées sans justificatif initial.
+Elles doivent cependant être distinguées des compétences vérifiées.
+7.2. Niveaux de vérification
+Le système pourra distinguer trois niveaux :
+Niveau 1 — Déclarée
+Le membre affirme posséder une compétence.
+Aucune vérification indépendante n'a encore été effectuée.
+Niveau 2 — Justifiée
+Le membre fournit des éléments permettant d'étayer sa compétence :
+
+
+Portfolio.
+
+Diplôme.
+
+Certification.
+
+Réalisations.
+
+Expériences professionnelles.
+
+Autres justificatifs pertinents.
+Fluckero examine les éléments soumis.
+Niveau 3 — Évaluée
+La compétence a fait l'objet d'une évaluation complémentaire adaptée :
+
+
+Test de connaissances.
+
+Exercice pratique.
+
+Étude de cas.
+
+Évaluation spécifique à une compétence.
+Les modalités d'évaluation pourront varier selon le domaine.
+Ces niveaux doivent être présentés clairement pour ne pas confondre une simple déclaration avec une compétence effectivement évaluée.
+7.3. Confidentialité des justificatifs
+Les justificatifs ne doivent jamais être accessibles publiquement.
+Le membre transmet les documents nécessaires à Fluckero pour vérification.
+La plateforme conserve uniquement les informations nécessaires au processus de validation et applique des règles strictes de conservation et de suppression.
+Les autres membres peuvent voir le statut de vérification, mais pas les documents personnels.
+La vérification doit être réalisée par un processus contrôlé, éventuellement manuel dans le MVP.
+7.4. Limites de la vérification
+Une preuve documentaire ne garantit pas à elle seule la maîtrise réelle d'une compétence.
+Fluckero doit donc distinguer clairement :
+
+
+L'existence d'une preuve.
+
+La validation d'un document.
+
+L'évaluation effective d'une compétence.
+La plateforme ne doit pas présenter une compétence comme garantie lorsqu'elle n'a fait l'objet que d'une simple déclaration.
+8. Messagerie privée
+La messagerie constitue une fonctionnalité importante du MVP.
+Elle permet aux membres de créer des relations professionnelles sans avoir besoin de révéler leur identité réelle.
+8.1. Principe
+Deux membres peuvent discuter sous pseudonyme.
+Le Reveal n'est pas une condition préalable à l'ouverture d'une conversation.
+8.2. Fonctionnement
+
+
+Un membre découvre une contribution ou un profil intéressant.
+
+Il consulte la fiche anonyme de son auteur.
+
+Il peut envoyer une demande de discussion.
+
+Le destinataire reçoit une notification.
+
+Il accepte ou refuse la demande.
+
+En cas d'acceptation, une conversation privée est ouverte.
+
+Les deux membres peuvent échanger sous pseudonyme.
+Une fois la conversation ouverte, les membres peuvent poursuivre leurs échanges sans révéler leur identité.
+8.3. Fonctionnalités du chat
+Pour le MVP :
+
+
+Conversations individuelles.
+
+Envoi et réception de messages texte.
+
+Historique des conversations.
+
+Indication des messages non lus.
+
+Notifications de nouveaux messages.
+
+Blocage d'un membre.
+
+Signalement d'une conversation ou d'un message.
+Les fonctionnalités avancées telles que les appels audio, vidéo et le partage de fichiers ne sont pas prévues initialement.
+8.4. Confidentialité du chat
+Les conversations sont privées.
+Seuls les participants autorisés peuvent consulter les messages.
+Les informations réelles des membres ne doivent pas être automatiquement intégrées dans les conversations.
+9. Reveal
+Le Reveal permet à deux membres de dévoiler volontairement leur identité réelle après avoir établi un premier contact.
+Il s'agit d'un mécanisme distinct de la messagerie.
+9.1. Fonctionnement
+
+
+Deux membres échangent sous pseudonyme.
+
+L'un d'eux souhaite découvrir l'identité réelle de l'autre.
+
+Il envoie une demande de Reveal.
+
+Le destinataire reçoit une notification.
+
+Il accepte ou refuse.
+
+Si la demande est acceptée, les informations que les deux membres ont autorisé à partager deviennent accessibles conformément aux règles de Reveal.
+9.2. Règles
+
+
+Le Reveal est facultatif.
+
+Il nécessite un consentement explicite.
+
+Le refus ne dévoile aucune information personnelle.
+
+Une conversation peut continuer sans Reveal.
+
+Le Reveal ne doit pas être imposé par la plateforme.
+Le mécanisme doit garantir que les informations privées ne deviennent accessibles qu'après vérification des autorisations.
+10. Mon compte
+Cet espace permet à chaque membre de gérer son compte et ses préférences.
+10.1. Profil
+
+
+Modifier ses informations personnelles.
+
+Modifier sa présentation anonyme.
+
+Gérer son pseudonyme selon les règles de la plateforme.
+
+Ajouter ou modifier ses compétences.
+
+Gérer ses domaines d'expertise.
+
+Ajouter ses expériences.
+
+Soumettre des justificatifs pour vérification.
+10.2. Confidentialité
+
+
+Gérer les informations visibles sur son profil anonyme.
+
+Gérer les informations partagées après Reveal.
+
+Consulter les demandes de Reveal envoyées et reçues.
+
+Gérer les demandes de discussion.
+
+Gérer les paramètres de confidentialité.
+10.3. Paramètres
+
+
+Langue de l'application.
+
+Préférences de notifications.
+
+Modification du mot de passe.
+
+Déconnexion.
+
+Suppression du compte.
+11. Onboarding et inscription
+L'onboarding doit présenter rapidement le concept de Fluckero et permettre de personnaliser l'expérience.
+Il doit être interactif, professionnel et non ennuyeux.
+11.1. Présentation du concept
+Présenter les principes fondamentaux :
+
+
+S'exprimer sous pseudonyme.
+
+Découvrir des personnes à travers leurs idées.
+
+Présenter ses compétences sans exposer publiquement son identité.
+
+Discuter sans Reveal.
+
+Choisir librement de révéler son identité.
+11.2. Création de compte
+Permettre la création d'un compte avec les informations strictement nécessaires.
+Le processus doit rester simple et sécurisé.
+11.3. Personnalisation
+Proposer de renseigner progressivement :
+
+
+Un pseudonyme.
+
+Une présentation.
+
+Ses compétences.
+
+Ses centres d'intérêt.
+
+Ses domaines d'expertise.
+
+Ses secteurs d'activité.
+Le membre doit pouvoir compléter son profil ultérieurement.
+11.4. Compréhension des intentions
+Demander éventuellement ce que l'utilisateur souhaite trouver sur Fluckero :
+
+
+Partager des idées.
+
+Obtenir des conseils.
+
+Découvrir des compétences.
+
+Rencontrer des personnes intéressantes.
+
+Trouver des partenaires de collaboration.
+
+Échanger librement sur des sujets professionnels.
+Ces informations pourront aider à personnaliser les futures recommandations.
+12. Langues
+Le MVP sera disponible en :
+
+
+Français : langue par défaut.
+
+Anglais : deuxième langue.
+L'utilisateur pourra modifier sa préférence depuis les paramètres.
+L'architecture linguistique doit faciliter l'ajout d'autres langues à l'avenir.
+13. Notifications
+Le système de notifications devra informer les utilisateurs des événements importants :
+
+
+Nouvelle question du jour.
+
+Nouvelle réponse ou commentaire sur une contribution suivie.
+
+Nouvelle demande de discussion.
+
+Nouveau message.
+
+Nouvelle demande de Reveal.
+
+Acceptation ou refus d'une demande de Reveal.
+
+Résultat d'une vérification de compétence.
+Les notifications devront rester pertinentes et configurables.
+14. Sécurité et confidentialité
+La sécurité constitue une exigence fondamentale de Fluckero et doit être intégrée dès la conception.
+La plateforme manipule plusieurs catégories de données sensibles :
+
+
+Identités réelles.
+
+Informations professionnelles.
+
+Justificatifs de compétences.
+
+Conversations privées.
+
+Historique des interactions.
+
+Relations entre membres.
+14.1. Protection des identités
+
+
+Séparer les données d'identité réelle des données publiques anonymes.
+
+Ne jamais exposer les informations privées dans les réponses publiques de l'API.
+
+Contrôler les autorisations avant chaque consultation de données sensibles.
+
+Limiter les informations personnelles collectées.
+14.2. Protection des documents
+
+
+Stockage privé des justificatifs.
+
+Chiffrement des documents.
+
+Accès strictement contrôlé.
+
+Liens d'accès temporaires lorsque nécessaires.
+
+Journalisation des accès sensibles.
+
+Politique de conservation et de suppression.
+14.3. Protection des conversations
+
+
+Accès réservé aux participants.
+
+Vérification des droits côté serveur.
+
+Protection contre les accès non autorisés.
+
+Gestion des blocages et signalements.
+14.4. Sécurité applicative
+Prévoir notamment :
+
+
+Authentification sécurisée.
+
+Gestion des sessions.
+
+Contrôle d'accès basé sur les rôles et les ressources.
+
+Validation des données côté serveur.
+
+Protection contre les injections et les attaques courantes.
+
+Limitation des tentatives abusives.
+
+Protection des API.
+
+Sauvegardes sécurisées.
+
+Journalisation et surveillance des événements sensibles.
+
+Mécanismes de récupération de compte sécurisés.
+La sécurité doit être vérifiée sur le backend et l'infrastructure, et pas uniquement dans l'interface mobile.
+Aucune architecture ne peut garantir une sécurité absolue, mais l'objectif est de limiter les risques, les accès non autorisés et l'impact d'une éventuelle intrusion.
+15. Modération et administration
+Le MVP doit prévoir un minimum de fonctionnalités administratives.
+15.1. Gestion des contenus
+
+
+Consulter les contenus signalés.
+
+Examiner les signalements.
+
+Masquer ou supprimer les contenus inappropriés.
+
+Appliquer des mesures en cas de comportement abusif.
+15.2. Gestion des membres
+
+
+Consulter les comptes selon les autorisations administratives.
+
+Suspendre ou bloquer un compte si nécessaire.
+
+Traiter les signalements.
+
+Gérer les demandes de vérification des compétences.
+15.3. Gestion éditoriale
+
+
+Créer et programmer la question du jour.
+
+Gérer les actualités mises en avant.
+
+Sélectionner les contributions à valoriser.
+15.4. Vérification
+Prévoir un espace administratif sécurisé pour examiner les justificatifs et mettre à jour les statuts de validation.
+Les accès administratifs doivent être limités, contrôlés et journalisés.
+16. Orientation UX/UI
+L'expérience doit transmettre les valeurs de Fluckero :
+
+
+Modernité.
+
+Simplicité.
+
+Professionnalisme.
+
+Liberté.
+
+Confidentialité.
+
+Curiosité intellectuelle.
+
+Confiance.
+L'interface doit se distinguer des réseaux sociaux traditionnels.
+Quelques orientations :
+
+
+Design moderne et épuré.
+
+Navigation simple.
+
+Hiérarchie visuelle claire.
+
+Profils anonymes faciles à consulter.
+
+Mise en valeur des compétences et contributions.
+
+Interactions fluides.
+
+Onboarding progressif.
+
+Expérience agréable même avec une communauté encore limitée.
+L'interface ne doit pas donner l'impression d'un réseau social vide lorsque le nombre de membres est encore faible.
+17. Fonctionnalités complémentaires et évolutions
+Les fonctionnalités suivantes sont intéressantes, mais ne sont pas indispensables à la première livraison.
+
+
+Cercles privés de discussion.
+
+Discussions de groupe.
+
+Matching professionnel avancé.
+
+Suggestions intelligentes de membres.
+
+Recommandations personnalisées.
+
+Évaluations de compétences plus avancées.
+
+Profils et espaces dédiés aux organisations.
+
+Messagerie enrichie avec pièces jointes.
+
+Application Web et Desktop.
+
+Mécanismes avancés de collaboration.
+L'architecture devra permettre d'envisager ces évolutions sans imposer leur développement dans le MVP.
+18. Fonctionnalités hors périmètre du MVP
+Les éléments suivants ne font pas partie de la première version :
+
+
+Fil d'actualité infini.
+
+Algorithme complexe de recommandation.
+
+Agents IA autonomes.
+
+Interconnexion entre les assistants IA des utilisateurs.
+
+Intégration MCP et Skills.
+
+Système avancé de matching.
+
+Appels audio et vidéo.
+
+Messagerie de groupe.
+
+Plateforme de recrutement complète.
+
+Application Desktop native.
+
+Version Web complète.
+L'interconnexion des IA reste une piste de recherche et de conception indépendante. Sa faisabilité, ses contraintes et ses architectures possibles devront être étudiées avant toute décision d'intégration.
+19. Critères de réussite du MVP
+Le MVP sera considéré comme fonctionnel lorsque les utilisateurs pourront :
+
+
+Créer un compte et configurer un profil anonyme.
+
+Comprendre le fonctionnement de Fluckero.
+
+Consulter la question du jour.
+
+Publier des réponses et commenter.
+
+Consulter les profils anonymes en cliquant sur les pseudonymes.
+
+Déclarer leurs compétences et soumettre des justificatifs.
+
+Consulter les statuts de validation des compétences.
+
+Retrouver leurs contributions dans l'Archive.
+
+Découvrir d'autres membres dans le Cercle.
+
+Envoyer et accepter une demande de discussion.
+
+Échanger dans une messagerie privée sans Reveal.
+
+Envoyer et accepter ou refuser une demande de Reveal.
+
+Gérer leurs informations et paramètres de confidentialité.
+
+Utiliser l'application en français ou en anglais.
+La validation du produit devra également mesurer :
+
+
+La participation aux questions du jour.
+
+La qualité des réponses et commentaires.
+
+Le nombre de conversations initiées.
+
+L'intérêt suscité par les profils anonymes.
+
+L'utilisation des demandes de Reveal.
+
+La confiance accordée aux compétences vérifiées.
+
+La rétention des utilisateurs.
+20. Principes d'évolution et décisions de conception
+Le MVP doit être suffisamment simple pour permettre une validation rapide, mais suffisamment structuré pour ne pas limiter l'évolution du produit.
+Les principes suivants devront guider les choix de conception :
+
+
+Séparer les identités réelles et anonymes.
+
+Ne jamais rendre le Reveal obligatoire pour communiquer.
+
+Séparer les conversations privées des mécanismes de Reveal.
+
+Distinguer les compétences déclarées, justifiées et évaluées.
+
+Protéger les justificatifs et les informations personnelles.
+
+Prévoir une architecture évolutive vers Web et Desktop.
+
+Éviter les mécanismes d'engagement artificiels.
+
+Favoriser la qualité des échanges plutôt que leur quantité.
+
+Maintenir le contrôle de l'utilisateur sur ses informations.
+
+Concevoir la sécurité comme une exigence transversale.
+Conclusion
+Fluckero ambitionne de proposer une nouvelle manière de créer des relations professionnelles.
+Plutôt que de commencer par montrer qui nous sommes, la plateforme permet de montrer ce que nous pensons, ce que nous savons faire et ce que nous pouvons apporter.
+Les membres peuvent se découvrir, échanger et construire une relation sans avoir besoin de dévoiler leur identité.
+Le Reveal intervient uniquement lorsqu'ils souhaitent franchir cette étape.
+La philosophie centrale de Fluckero : être reconnu pour sa valeur avant d'être connu pour son identité. You can hotlink images from the html

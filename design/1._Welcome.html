@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluckero — Welcome</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="cfcd6175bcc436ed===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#133D2A',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#0C291C',
+        'on-primary-dark': '#FFFFFF',
+        'primary-tint': '#E6EFEA',
+        'on-primary-tint': '#133D2A',
+        'background': '#F7F7F4',
+        'on-background': '#141A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#141A17',
+        'surface-container-low': '#F0F2EE',
+        'on-surface-container-low': '#141A17',
+        'surface-container': '#E5EAE6',
+        'on-surface-container': '#141A17',
+        'on-surface-variant': '#525C57',
+        'outline': '#6E7873',
+        'border': '#E1E5E2',
+        'success': '#1A7449',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E5F3EC',
+        'on-success-tint': '#105232',
+        'warning': '#D99A32',
+        'on-warning': '#141A17',
+        'warning-tint': '#FBF2DF',
+        'on-warning-tint': '#6E4B0D',
+        'error': '#D94A54',
+        'on-error': '#121212',
+        'error-tint': '#FDECEE',
+        'on-error-tint': '#9E252E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Bitter"', 'sans-serif'],
+        'headline': ['"Bitter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen w-full max-w-[680px] mx-auto flex flex-col justify-between px-page-margin py-gutter-xl bg-background">
+
+    <!-- Top Bar: Brand + Language Selector -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8"></circle>
+            <path d="M12 8v8M8 12h8"></path>
+          </svg>
+        </span>
+        <span class="font-headline text-title-lg text-on-surface tracking-tight" data-design-text-token="title-lg">Fluckero</span>
+      </div>
+
+      <!-- Language Toggle FR / EN -->
+      <div role="group" aria-label="Sélecteur de langue" class="inline-flex items-center bg-surface border border-border rounded-full p-gutter-xs">
+        <button type="button" data-lang="fr" aria-pressed="true" class="lang-btn min-h-[32px] px-gutter-md rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">FR</span>
+        </button>
+        <button type="button" data-lang="en" aria-pressed="false" class="lang-btn min-h-[32px] px-gutter-md rounded-full text-on-surface-variant font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">EN</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Editorial Hero & Philosophy -->
+    <main class="flex-1 flex flex-col justify-center gap-gutter-xl py-gutter-xl">
+      <div class="w-full rounded-xl overflow-hidden border border-border bg-surface">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDlcN1YC3OsIxJ64vt7NHppb3UDJFg2mX8lKgHbRSfUpyI9a-te3gL4pUvoTDuQDtuefbA3-VpIhIGHEYJKVswoucx8eoF4824ZY3PU8QB7ceEWSDBkGhaiHt-6N-3OGZcdY1qRu0TXkscqUIRaoxqQsrOFvngH8289iCEzTup72kTBkfXZjWaTsOyVTlNGYtUk9tzbuIjX2IfSljkxy6yWb36lHiYxD3vGaocO2aZt76vnCjGqn-MUunjmoTyF-BPr174" alt="Illustration éditoriale de deux esprits connectés sous anonymat" class="w-full h-56 object-cover" data-stitch-original-src="f26ae224dd638792===../../images/onboarding_editorial_hero.jpg">
+      </div>
+
+      <div class="flex flex-col gap-gutter-md">
+        <span class="inline-flex self-start items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary-tint text-on-primary-tint font-label text-label-md" data-design-text-token="label-md">
+          Réseau professionnel anonyme
+        </span>
+
+        <h1 class="font-display text-display-lg-mobile text-on-surface text-balance" data-design-text-token="display-lg-mobile">
+          Discover the mind before the identity.
+        </h1>
+
+        <p id="welcome-desc" class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-lg">
+          Partagez vos idées librement sous pseudonyme, explorez des expertises vérifiées et ne révélez votre identité que par consentement mutuel.
+        </p>
+      </div>
+    </main>
+
+    <!-- Primary & Secondary Actions -->
+    <footer class="flex flex-col gap-gutter-md">
+      <!-- COMPONENT: button-primary -->
+      <a href="../onboarding-concept/OnboardingConcept.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <span id="welcome-cta" data-design-text-token="label-lg">Commencer</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </a>
+
+      <!-- COMPONENT: button-tertiary -->
+      <a href="../onboarding-inscription/OnboardingInscription.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded-md text-primary font-label text-label-lg transition-colors duration-state-change hover:bg-primary-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span id="welcome-login" data-design-text-token="label-lg">J&#39;ai déjà un compte · Se connecter</span>
+      </a>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var copy = {
+        fr: {
+          desc: "Partagez vos idées librement sous pseudonyme, explorez des expertises vérifiées et ne révélez votre identité que par consentement mutuel.",
+          cta: "Commencer",
+          login: "J'ai déjà un compte · Se connecter"
+        },
+        en: {
+          desc: "Share ideas freely under a pseudonym, discover verified expertise, and reveal your real identity only by mutual consent.",
+          cta: "Get started",
+          login: "I already have an account · Sign in"
+        }
+      };
+      var btns = document.querySelectorAll('.lang-btn');
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var lang = btn.getAttribute('data-lang');
+          btns.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.classList.toggle('bg-primary', active);
+            b.classList.toggle('text-on-primary', active);
+            b.classList.toggle('text-on-surface-variant', !active);
+          });
+          if (copy[lang]) {
+            document.getElementById('welcome-desc').textContent = copy[lang].desc;
+            document.getElementById('welcome-cta').textContent = copy[lang].cta;
+            document.getElementById('welcome-login').textContent = copy[lang].login;
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "Fluckero",
+  "description": "Réseau social professionnel anonyme — Découvrez l'esprit avant l'identité.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

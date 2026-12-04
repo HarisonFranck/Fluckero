@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluckero — Messages</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="cfcd6175bcc436ed===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#133D2A',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#0C291C',
+        'on-primary-dark': '#FFFFFF',
+        'primary-tint': '#E6EFEA',
+        'on-primary-tint': '#133D2A',
+        'background': '#F7F7F4',
+        'on-background': '#141A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#141A17',
+        'surface-container-low': '#F0F2EE',
+        'on-surface-container-low': '#141A17',
+        'surface-container': '#E5EAE6',
+        'on-surface-container': '#141A17',
+        'on-surface-variant': '#525C57',
+        'outline': '#6E7873',
+        'border': '#E1E5E2',
+        'success': '#1A7449',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E5F3EC',
+        'on-success-tint': '#105232',
+        'warning': '#D99A32',
+        'on-warning': '#141A17',
+        'warning-tint': '#FBF2DF',
+        'on-warning-tint': '#6E4B0D',
+        'error': '#D94A54',
+        'on-error': '#121212',
+        'error-tint': '#FDECEE',
+        'on-error-tint': '#9E252E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Bitter"', 'sans-serif'],
+        'headline': ['"Bitter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen w-full max-w-[680px] mx-auto flex flex-col bg-background">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-30 bg-background border-b border-border px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../home/HomePrincipal.html" aria-label="Retour à Home" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface border border-border text-on-surface hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Messages</h1>
+      </div>
+
+      <a href="../messagerie-demande/DemandeDiscussion.html" class="inline-flex items-center gap-gutter-xs min-h-10 px-gutter-md py-gutter-xs rounded-full bg-primary-tint text-on-primary-tint font-label text-label-md hover:bg-surface-container transition-colors" data-design-text-token="label-md">
+        <span>Demandes</span>
+        <span class="inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-primary text-on-primary font-mono text-label-sm tabular-nums" data-design-text-token="label-sm">1</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg pb-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Search Conversations -->
+      <div class="relative">
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+        <input type="search" placeholder="Rechercher une conversation..." aria-label="Rechercher une conversation" class="w-full min-h-[44px] pl-10 pr-gutter-md rounded-md bg-surface border border-border text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+      </div>
+
+      <!-- Conversations List -->
+      <section aria-label="Liste des conversations" class="flex flex-col gap-gutter-sm">
+        <!-- Conversation 1 (Unread) -->
+        <a href="../messagerie-chat/ConversationPrivee.html" class="bg-surface border border-border rounded-lg p-gutter-lg flex items-center gap-gutter-md hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <div class="relative shrink-0">
+            <div class="w-12 h-12 rounded-full overflow-hidden border border-border bg-primary-tint">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAh7-4Y5cpOTeZzWnoZrTlik3qJ62szX-9r6uvMeCPMtC-7IAvcv1KGHqy0_y19K3z__0HoO3STZs7V64okWYmkfI44Ds6D3OPmD7hsw_qYVJmGdKbTiJG0LBUcTwpTtNQKcu3arTTKLNAzKnfsyk7-YKFIgebtdklYhnl-SpKUiRComY0Vl7rQVHBqTntthQSyI74nYsoZt4_58jnEkfWRnCiNUIIjBfXrFICBq-GW3pp7OZ0nIN6Duv4_" alt="Avatar abstrait de Nocturne_42" class="w-full h-full object-cover" data-stitch-original-src="74827efd11b2ed25===../../images/avatar_abstract_1.jpg">
+            </div>
+            <span class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-primary ring-2 ring-surface" aria-label="Message non lu"></span>
+          </div>
+
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Nocturne_42</h2>
+              <span class="font-mono text-mono-sm text-primary tabular-nums shrink-0" data-design-text-token="mono-sm">10:18</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <p class="font-body text-body-md text-on-surface truncate" data-design-text-token="body-md">
+                Merci pour ton retour sur la note écrite, on en parle ?
+              </p>
+              <span class="inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-primary text-on-primary font-mono text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">2</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Conversation 2 (Read) -->
+        <a href="../messagerie-chat/ConversationPrivee.html" class="bg-surface border border-border rounded-lg p-gutter-lg flex items-center gap-gutter-md hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <div class="w-12 h-12 rounded-full overflow-hidden border border-border bg-primary-tint shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA64Vde2Q4VZSOICE_8nr51WJZbeyO3BvZErMyftWBP9eDD4kmcNuJ44sr3tUb7Sk6L9-f4BKiM3a0Gw9vStydvvKG0YbQ12jJQ9DfMajSEyJWKuo95kQIZmcbAVPpjp_fM2G1hQdS0XZncSRiSF85dMaYKlPPJ4o35blv66p89JYG5pRhv9MqHB5XMjrp_rUPZcXW99WQAJaNCjG6IniKi_h2MkWe_L1egZnDx5cV7fHe6swtGRVT_6y4" alt="Avatar abstrait de Kintsugi_Data" class="w-full h-full object-cover" data-stitch-original-src="c6b0de1b746d2586===../../images/avatar_abstract_3.jpg">
+          </div>
+
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Kintsugi_Data</h2>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">Hier</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant truncate" data-design-text-token="body-md">
+              Je peux te partager notre grille d&#39;audit anonymisée si utile.
+            </p>
+          </div>
+        </a>
+
+        <!-- Conversation 3 (Read, Reveal accepted badge) -->
+        <a href="../messagerie-chat/ConversationPrivee.html" class="bg-surface border border-border rounded-lg p-gutter-lg flex items-center gap-gutter-md hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <div class="w-12 h-12 rounded-full overflow-hidden border border-border bg-primary-tint shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCLAmXnxo-wYWe0aLQGC_UjbKEpyEVhDLn1qobDUNobNCvSbGkNieULrfKZKZNXEmV75kfcPCRT8W7GqSUAn31vS47R_Rf6s2U95KqogAruU8GF8TA7gND2OsDc_pJS6n3-JCF7MSJLKFidccmZUZTLRoZms2YyIrmUHG5Ka3In4BF8YRdHZtD1_1zF3NoZ7XN9QYtbKsoYvy8vrcLUuXmZ4bPZsfNurbNj10dcEvlRzRuNwUUOKSTmKf0g" alt="Avatar abstrait de Sillage_Urbain" class="w-full h-full object-cover" data-stitch-original-src="ddc3aa20d3c8e017===../../images/avatar_abstract_2.jpg">
+          </div>
+
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <h2 class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Sillage_Urbain</h2>
+                <span class="material-symbols-outlined text-[16px] text-success shrink-0" aria-label="Identité révélée">verified_user</span>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">29 nov.</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant truncate" data-design-text-token="body-md">
+              Parfait pour un échange mardi matin.
+            </p>
+          </div>
+        </a>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluckero — Inscription</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="cfcd6175bcc436ed===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#133D2A',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#0C291C',
+        'on-primary-dark': '#FFFFFF',
+        'primary-tint': '#E6EFEA',
+        'on-primary-tint': '#133D2A',
+        'background': '#F7F7F4',
+        'on-background': '#141A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#141A17',
+        'surface-container-low': '#F0F2EE',
+        'on-surface-container-low': '#141A17',
+        'surface-container': '#E5EAE6',
+        'on-surface-container': '#141A17',
+        'on-surface-variant': '#525C57',
+        'outline': '#6E7873',
+        'border': '#E1E5E2',
+        'success': '#1A7449',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E5F3EC',
+        'on-success-tint': '#105232',
+        'warning': '#D99A32',
+        'on-warning': '#141A17',
+        'warning-tint': '#FBF2DF',
+        'on-warning-tint': '#6E4B0D',
+        'error': '#D94A54',
+        'on-error': '#121212',
+        'error-tint': '#FDECEE',
+        'on-error-tint': '#9E252E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Bitter"', 'sans-serif'],
+        'headline': ['"Bitter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen w-full max-w-[680px] mx-auto flex flex-col justify-between px-page-margin py-gutter-xl bg-background">
+
+    <!-- Top Navigation -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <a href="../onboarding-concept/OnboardingConcept.html" aria-label="Retour" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface border border-border text-on-surface hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Étape 1 / 4</span>
+      <div class="w-11"></div>
+    </header>
+
+    <!-- Registration Form -->
+    <main class="flex-1 flex flex-col gap-gutter-xl py-gutter-xl">
+      <div class="flex flex-col gap-gutter-sm">
+        <h1 class="font-display text-display-lg-mobile text-on-surface text-balance" data-design-text-token="display-lg-mobile">
+          Créer votre compte
+        </h1>
+        <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Votre adresse e-mail reste strictement confidentielle. Elle ne sera jamais affichée sur votre profil public.
+        </p>
+      </div>
+
+      <form class="flex flex-col gap-gutter-lg" action="../onboarding-pseudonyme/OnboardingPseudonyme.html">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="email" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Adresse e-mail</label>
+          <input id="email" type="email" required placeholder="vous@domaine.fr" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface border border-border text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="password" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Mot de passe</label>
+          <div class="relative">
+            <input id="password" type="password" required placeholder="10 caractères minimum" class="w-full min-h-[48px] pl-gutter-lg pr-12 rounded-md bg-surface border border-border text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            <button type="button" id="toggle-pwd" aria-label="Afficher le mot de passe" class="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 inline-flex items-center justify-center rounded-md text-on-surface-variant hover:text-on-surface">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="password-confirm" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Confirmer le mot de passe</label>
+          <input id="password-confirm" type="password" required placeholder="Répétez votre mot de passe" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface border border-border text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+        </div>
+
+        <label class="flex items-center gap-gutter-md cursor-pointer pt-gutter-xs">
+          <input type="checkbox" checked class="w-5 h-5 rounded-sm border-border text-primary focus:ring-primary shrink-0">
+          <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            J&#39;accepte la charte d&#39;anonymat bienveillant et les conditions d&#39;utilisation de Fluckero.
+          </span>
+        </label>
+
+        <div class="pt-gutter-sm flex flex-col gap-gutter-md">
+          <a href="../onboarding-pseudonyme/OnboardingPseudonyme.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg">Créer mon compte</span>
+          </a>
+
+          <a href="../home/HomePrincipal.html" class="w-full inline-flex items-center justify-center min-h-[44px] font-label text-label-md text-primary hover:text-primary-dark" data-design-text-token="label-md">
+            Déjà inscrit ? Se connecter
+          </a>
+        </div>
+      </form>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('toggle-pwd');
+      var input = document.getElementById('password');
+      if (btn && input) {
+        btn.addEventListener('click', function () {
+          var isPwd = input.type === 'password';
+          input.type = isPwd ? 'text' : 'password';
+          btn.querySelector('.material-symbols-outlined').textContent = isPwd ? 'visibility_off' : 'visibility';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

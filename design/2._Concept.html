@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluckero — Le concept</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="cfcd6175bcc436ed===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#133D2A',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#0C291C',
+        'on-primary-dark': '#FFFFFF',
+        'primary-tint': '#E6EFEA',
+        'on-primary-tint': '#133D2A',
+        'background': '#F7F7F4',
+        'on-background': '#141A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#141A17',
+        'surface-container-low': '#F0F2EE',
+        'on-surface-container-low': '#141A17',
+        'surface-container': '#E5EAE6',
+        'on-surface-container': '#141A17',
+        'on-surface-variant': '#525C57',
+        'outline': '#6E7873',
+        'border': '#E1E5E2',
+        'success': '#1A7449',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E5F3EC',
+        'on-success-tint': '#105232',
+        'warning': '#D99A32',
+        'on-warning': '#141A17',
+        'warning-tint': '#FBF2DF',
+        'on-warning-tint': '#6E4B0D',
+        'error': '#D94A54',
+        'on-error': '#121212',
+        'error-tint': '#FDECEE',
+        'on-error-tint': '#9E252E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Bitter"', 'sans-serif'],
+        'headline': ['"Bitter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen w-full max-w-[680px] mx-auto flex flex-col justify-between px-page-margin py-gutter-xl bg-background">
+
+    <!-- Top Navigation -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <a href="../onboarding-welcome/OnboardingWelcome.html" aria-label="Retour à l&#39;accueil" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface border border-border text-on-surface hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+
+      <!-- Step dots -->
+      <div class="flex items-center gap-gutter-sm" role="tablist" aria-label="Étapes du concept">
+        <button type="button" role="tab" aria-selected="true" data-step="0" class="step-dot w-6 h-2 rounded-full bg-primary transition-colors duration-state-change" aria-label="Étape 1 sur 3"></button>
+        <button type="button" role="tab" aria-selected="false" data-step="1" class="step-dot w-2 h-2 rounded-full bg-border transition-colors duration-state-change" aria-label="Étape 2 sur 3"></button>
+        <button type="button" role="tab" aria-selected="false" data-step="2" class="step-dot w-2 h-2 rounded-full bg-border transition-colors duration-state-change" aria-label="Étape 3 sur 3"></button>
+      </div>
+
+      <a href="../onboarding-inscription/OnboardingInscription.html" class="min-h-[44px] inline-flex items-center px-gutter-sm font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-design-text-token="label-md">
+        Passer
+      </a>
+    </header>
+
+    <!-- Concept Pillars -->
+    <main class="flex-1 flex flex-col justify-center gap-gutter-xl py-gutter-xl">
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-mono text-mono-sm text-primary tabular-nums" id="step-counter" data-design-text-token="mono-sm">01 / 03</span>
+        <h1 class="font-display text-display-lg-mobile text-on-surface text-balance" id="step-title" data-design-text-token="display-lg-mobile">
+          Partager librement sous pseudonyme
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-variant text-pretty" id="step-body" data-design-text-token="body-lg">
+          Répondez aux questions du jour et exprimez vos convictions sans la pression de votre poste ou de votre réputation publique.
+        </p>
+      </div>
+
+      <!-- Summary of the 3 Core Principles -->
+      <div class="flex flex-col gap-gutter-md">
+        <button type="button" data-step="0" class="pillar-card text-left bg-surface border-2 border-primary rounded-lg p-gutter-lg flex items-start gap-gutter-md transition-colors duration-state-change">
+          <span class="w-10 h-10 rounded-md bg-primary-tint text-on-primary-tint flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-[20px]">forum</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Partager librement sous pseudonyme</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">La valeur d&#39;une idée ne dépend pas d&#39;un titre sur un CV.</p>
+          </div>
+        </button>
+
+        <button type="button" data-step="1" class="pillar-card text-left bg-surface border border-border rounded-lg p-gutter-lg flex items-start gap-gutter-md transition-colors duration-state-change hover:bg-surface-container-low">
+          <span class="w-10 h-10 rounded-md bg-surface-container-low text-on-surface flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-[20px]">verified</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Découvrir par les compétences</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Des expertises vérifiées en toute confidentialité, sans exposer vos justificatifs.</p>
+          </div>
+        </button>
+
+        <button type="button" data-step="2" class="pillar-card text-left bg-surface border border-border rounded-lg p-gutter-lg flex items-start gap-gutter-md transition-colors duration-state-change hover:bg-surface-container-low">
+          <span class="w-10 h-10 rounded-md bg-surface-container-low text-on-surface flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-[20px]">lock_open</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Discuter sans révéler son identité</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Échangez en messagerie privée. Le Reveal reste toujours facultatif et réciproque.</p>
+          </div>
+        </button>
+      </div>
+    </main>
+
+    <!-- Bottom Action -->
+    <footer>
+      <a href="../onboarding-inscription/OnboardingInscription.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <span data-design-text-token="label-lg">Créer mon compte</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </a>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var steps = [
+        {
+          counter: "01 / 03",
+          title: "Partager librement sous pseudonyme",
+          body: "Répondez aux questions du jour et exprimez vos convictions sans la pression de votre poste ou de votre réputation publique."
+        },
+        {
+          counter: "02 / 03",
+          title: "Découvrir des personnes par leurs compétences",
+          body: "Explorez le Cercle selon les expertises et domaines d'intérêt. Les preuves restent privées, seuls les niveaux validés s'affichent."
+        },
+        {
+          counter: "03 / 03",
+          title: "Discuter sans révéler son identité",
+          body: "Initiez des conversations privées sous pseudonyme. Vous gardez le contrôle total sur un éventuel Reveal mutuel."
+        }
+      ];
+      var dots = document.querySelectorAll('.step-dot');
+      var cards = document.querySelectorAll('.pillar-card');
+      function selectStep(idx) {
+        var s = steps[idx];
+        document.getElementById('step-counter').textContent = s.counter;
+        document.getElementById('step-title').textContent = s.title;
+        document.getElementById('step-body').textContent = s.body;
+        dots.forEach(function (d, i) {
+          var active = i === idx;
+          d.setAttribute('aria-selected', String(active));
+          d.classList.toggle('bg-primary', active);
+          d.classList.toggle('w-6', active);
+          d.classList.toggle('bg-border', !active);
+          d.classList.toggle('w-2', !active);
+        });
+        cards.forEach(function (c, i) {
+          var active = i === idx;
+          c.classList.toggle('border-2', active);
+          c.classList.toggle('border-primary', active);
+          c.classList.toggle('border', !active);
+          c.classList.toggle('border-border', !active);
+        });
+      }
+      dots.forEach(function (d) {
+        d.addEventListener('click', function () { selectStep(Number(d.getAttribute('data-step'))); });
+      });
+      cards.forEach(function (c) {
+        c.addEventListener('click', function () { selectStep(Number(c.getAttribute('data-step'))); });
+      });
+    })();
+  </script>
+
+
+</body></html>

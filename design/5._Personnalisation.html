@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluckero — Personnalisation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="cfcd6175bcc436ed===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#133D2A',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#0C291C',
+        'on-primary-dark': '#FFFFFF',
+        'primary-tint': '#E6EFEA',
+        'on-primary-tint': '#133D2A',
+        'background': '#F7F7F4',
+        'on-background': '#141A17',
+        'surface': '#FFFFFF',
+        'on-surface': '#141A17',
+        'surface-container-low': '#F0F2EE',
+        'on-surface-container-low': '#141A17',
+        'surface-container': '#E5EAE6',
+        'on-surface-container': '#141A17',
+        'on-surface-variant': '#525C57',
+        'outline': '#6E7873',
+        'border': '#E1E5E2',
+        'success': '#1A7449',
+        'on-success': '#FFFFFF',
+        'success-tint': '#E5F3EC',
+        'on-success-tint': '#105232',
+        'warning': '#D99A32',
+        'on-warning': '#141A17',
+        'warning-tint': '#FBF2DF',
+        'on-warning-tint': '#6E4B0D',
+        'error': '#D94A54',
+        'on-error': '#121212',
+        'error-tint': '#FDECEE',
+        'on-error-tint': '#9E252E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Bitter"', 'sans-serif'],
+        'headline': ['"Bitter"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen w-full max-w-[680px] mx-auto flex flex-col justify-between px-page-margin py-gutter-xl bg-background">
+
+    <!-- Top Navigation -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <a href="../onboarding-pseudonyme/OnboardingPseudonyme.html" aria-label="Retour" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface border border-border text-on-surface hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Étape 3 / 4</span>
+      <a href="../onboarding-intentions/OnboardingIntentions.html" class="min-h-[44px] inline-flex items-center px-gutter-sm font-label text-label-md text-on-surface-variant hover:text-on-surface" data-design-text-token="label-md">
+        Plus tard
+      </a>
+    </header>
+
+    <!-- Profile Personalization -->
+    <main class="flex-1 flex flex-col gap-gutter-xl py-gutter-xl">
+      <div class="flex flex-col gap-gutter-sm">
+        <h1 class="font-display text-display-lg-mobile text-on-surface text-balance" data-design-text-token="display-lg-mobile">
+          Esquissez votre profil
+        </h1>
+        <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Ces éléments aident les membres à vous découvrir par vos savoir-faire, sans révéler votre parcours nominatif.
+        </p>
+      </div>
+
+      <!-- Bio -->
+      <div class="flex flex-col gap-gutter-xs">
+        <label for="bio" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Courte présentation</label>
+        <textarea id="bio" rows="3" placeholder="Ex. J&#39;accompagne des équipes produit sur l&#39;architecture logicielle et la clarté des décisions." class="w-full p-gutter-lg rounded-md bg-surface border border-border text-on-surface font-body text-body-md placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">Conception de systèmes numériques sobres et accompagnement d&#39;équipes pluridisciplinaires.</textarea>
+      </div>
+
+      <!-- Skills Tags -->
+      <div class="flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Compétences principales</span>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <button type="button" aria-pressed="true" class="tag-toggle min-h-10 px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-md transition-colors">Design Produit</button>
+          <button type="button" aria-pressed="true" class="tag-toggle min-h-10 px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-md transition-colors">Architecture IA</button>
+          <button type="button" aria-pressed="false" class="tag-toggle min-h-10 px-gutter-md py-gutter-xs rounded-full bg-surface border border-border text-on-surface font-label text-label-md transition-colors">Stratégie R&amp;D</button>
+          <button type="button" aria-pressed="false" class="tag-toggle min-h-10 px-gutter-md py-gutter-xs rounded-full bg-surface border border-border text-on-surface font-label text-label-md transition-colors">Gouvernance Data</button>
+          <button type="button" aria-pressed="false" class="tag-toggle min-h-10 px-gutter-md py-gutter-xs rounded-full bg-surface border border-border text-on-surface font-label text-label-md transition-colors">Facilitation</button>
+        </div>
+      </div>
+
+      <!-- Sectors -->
+      <div class="flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Secteurs &amp; centres d&#39;intérêt</span>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <button type="button" aria-pressed="true" class="tag-toggle min-h-10 px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-md transition-colors">Numérique responsable</button>
+          <button type="button" aria-pressed="false" class="tag-toggle min-h-10 px-gutter-md py-gutter-xs rounded-full bg-surface border border-border text-on-surface font-label text-label-md transition-colors">Santé</button>
+          <button type="button" aria-pressed="false" class="tag-toggle min-h-10 px-gutter-md py-gutter-xs rounded-full bg-surface border border-border text-on-surface font-label text-label-md transition-colors">Énergie &amp; Climat</button>
+          <button type="button" aria-pressed="false" class="tag-toggle min-h-10 px-gutter-md py-gutter-xs rounded-full bg-surface border border-border text-on-surface font-label text-label-md transition-colors">Culture &amp; Médias</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Action -->
+    <footer>
+      <a href="../onboarding-intentions/OnboardingIntentions.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <span data-design-text-token="label-lg">Continuer</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </a>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.tag-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var active = btn.getAttribute('aria-pressed') !== 'true';
+          btn.setAttribute('aria-pressed', String(active));
+          btn.classList.toggle('bg-primary', active);
+          btn.classList.toggle('text-on-primary', active);
+          btn.classList.toggle('bg-surface', !active);
+          btn.classList.toggle('border', !active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('text-on-surface', !active);
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
