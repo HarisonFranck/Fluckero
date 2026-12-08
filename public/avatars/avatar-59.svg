@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="g59" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E2235"/>
+      <stop offset="100%" stop-color="#111422"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="64" fill="url(#g59)"/>
+  <rect x="32" y="32" width="16" height="16" rx="4" fill="#A8B8F0"/><circle cx="64" cy="40" r="8" fill="#87DEC2"/><rect x="80" y="32" width="16" height="16" rx="4" fill="#5165AD"/><circle cx="40" cy="64" r="8" fill="#5165AD"/><rect x="56" y="56" width="16" height="16" rx="4" fill="#A8B8F0"/><circle cx="88" cy="64" r="8" fill="#87DEC2"/><rect x="32" y="80" width="16" height="16" rx="4" fill="#87DEC2"/><rect x="56" y="80" width="16" height="16" rx="4" fill="#5165AD"/><circle cx="88" cy="88" r="8" fill="#A8B8F0"/>
+</svg>

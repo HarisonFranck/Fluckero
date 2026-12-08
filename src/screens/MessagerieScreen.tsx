@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppShell } from '../components/AppShell';
+import { MessagePushBanner } from '../components/PermissionPrompts';
 import {
   Avatar,
   EditorialCardSkeleton,
@@ -80,6 +81,8 @@ export const MessagerieScreen: React.FC = () => {
 
       {/* Main Content */}
       <div className="flex flex-col gap-4">
+        <MessagePushBanner />
+
         {/* Search Conversations */}
         <div className="relative">
           <span
@@ -672,6 +675,8 @@ export const ConversationScreen: React.FC = () => {
           </div>
         )}
 
+        <MessagePushBanner compact />
+
         {/* Conversation Messages */}
         <div className="flex-1 px-1 sm:px-2 lg:px-5 py-5 pb-24 lg:pb-6 flex flex-col gap-4">
         <div className="self-center">
@@ -888,7 +893,7 @@ export const ConversationScreen: React.FC = () => {
                         [item.key]: e.target.checked,
                       }))
                     }
-                    className="w-5 h-5 rounded-sm border-border accent-[#133D2A]"
+                    className="w-5 h-5 rounded-sm border-border accent-primary"
                   />
                 </label>
               ))}

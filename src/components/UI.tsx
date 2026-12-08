@@ -23,6 +23,10 @@ export const Avatar: React.FC<{
 }> = ({ src, initials, alt, size = 'md' }) => {
   const [failed, setFailed] = useState(false);
 
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   const sizeClass =
     size === 'sm'
       ? 'w-9 h-9 text-[12px]'

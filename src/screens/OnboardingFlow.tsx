@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { FluckeroLogo } from '../components/UI';
+import { AvatarPicker } from '../components/AvatarPicker';
+import { Avatar, FluckeroLogo } from '../components/UI';
 import { useApp } from '../context/AppContext';
 import { WELCOME_HERO_IMAGE } from '../data/assets';
 import {
@@ -12,14 +13,15 @@ import {
   validatePseudonym,
 } from '../lib/formErrors';
 import { checkPseudonymAvailable } from '../lib/supabaseService';
+import { getPreferenceScopeKey, markSharedAvatarSynced } from '../lib/sharedPreferences';
 
 export const WelcomeScreen: React.FC = () => {
-  const { lang, setLang, t, navigate, completeAuth } = useApp();
+  const { lang, setLang, theme, toggleTheme, t, navigate, completeAuth } = useApp();
   const [heroError, setHeroError] = useState(false);
 
   return (
     <div className="min-h-screen w-full max-w-[680px] mx-auto flex flex-col justify-between px-5 py-6 bg-background">
-      {/* Top Bar: Brand + Language Selector */}
+      {/* Top Bar: Brand + Theme & Language Selectors */}
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <FluckeroLogo size="md" />
@@ -28,36 +30,58 @@ export const WelcomeScreen: React.FC = () => {
           </span>
         </div>
 
-        {/* Language Toggle FR / EN */}
-        <div
-          role="group"
-          aria-label={t('languageLabel')}
-          className="inline-flex items-center bg-surface border border-border rounded-full p-1"
-        >
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setLang('fr')}
-            aria-pressed={lang === 'fr'}
-            className={`min-h-[32px] px-3 rounded-full font-label text-[12px] font-semibold transition-colors ${
-              lang === 'fr'
-                ? 'bg-primary text-on-primary'
-                : 'text-on-surface-variant hover:text-on-surface'
-            }`}
+            onClick={toggleTheme}
+            aria-label={
+              theme === 'dark'
+                ? lang === 'fr'
+                  ? 'Activer le mode clair'
+                  : 'Switch to light mode'
+                : lang === 'fr'
+                  ? 'Activer le mode sombre'
+                  : 'Switch to dark mode'
+            }
+            aria-pressed={theme === 'dark'}
+            className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-border text-on-surface hover:bg-surface-container-low transition-colors"
           >
-            FR
+            <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+              {theme === 'dark' ? 'light_mode' : 'dark_mode'}
+            </span>
           </button>
-          <button
-            type="button"
-            onClick={() => setLang('en')}
-            aria-pressed={lang === 'en'}
-            className={`min-h-[32px] px-3 rounded-full font-label text-[12px] font-semibold transition-colors ${
-              lang === 'en'
-                ? 'bg-primary text-on-primary'
-                : 'text-on-surface-variant hover:text-on-surface'
-            }`}
+
+          {/* Language Toggle FR / EN */}
+          <div
+            role="group"
+            aria-label={t('languageLabel')}
+            className="inline-flex items-center bg-surface border border-border rounded-full p-1"
           >
-            EN
-          </button>
+            <button
+              type="button"
+              onClick={() => setLang('fr')}
+              aria-pressed={lang === 'fr'}
+              className={`min-h-[32px] px-3 rounded-full font-label text-[12px] font-semibold transition-colors ${
+                lang === 'fr'
+                  ? 'bg-primary text-on-primary'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              FR
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              aria-pressed={lang === 'en'}
+              className={`min-h-[32px] px-3 rounded-full font-label text-[12px] font-semibold transition-colors ${
+                lang === 'en'
+                  ? 'bg-primary text-on-primary'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              EN
+            </button>
+          </div>
         </div>
       </header>
 
@@ -582,7 +606,7 @@ export const InscriptionScreen: React.FC = () => {
                     setAccepted(e.target.checked);
                     setError(null);
                   }}
-                  className="w-5 h-5 rounded-sm border-border text-primary focus:ring-primary shrink-0 accent-[#133D2A]"
+                  className="w-5 h-5 rounded-sm border-border text-primary focus:ring-primary shrink-0 accent-primary"
                 />
                 <span className="font-body text-[14px] leading-[22px] text-on-surface-variant">
                   {lang === 'fr'
@@ -596,7 +620,7 @@ export const InscriptionScreen: React.FC = () => {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-5 h-5 rounded-sm border-border text-primary focus:ring-primary shrink-0 accent-[#133D2A]"
+                  className="w-5 h-5 rounded-sm border-border text-primary focus:ring-primary shrink-0 accent-primary"
                 />
                 <span className="font-body text-[13px] leading-[20px] text-on-surface-variant">
                   {lang === 'fr'
@@ -784,7 +808,7 @@ export const LoginScreen: React.FC = () => {
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="mt-0.5 w-5 h-5 rounded-sm border-border text-primary focus:ring-primary shrink-0 accent-[#133D2A]"
+              className="mt-0.5 w-5 h-5 rounded-sm border-border text-primary focus:ring-primary shrink-0 accent-primary"
             />
             <div className="flex flex-col gap-0.5">
               <span className="font-label text-[13px] font-semibold text-on-surface">
@@ -858,6 +882,7 @@ export const PseudonymeScreen: React.FC = () => {
     ) ||
     '';
   const [pseudo, setPseudo] = useState(initialPseudo);
+  const [avatarDraft, setAvatarDraft] = useState<string | undefined>(user.avatarUrl);
   const [checking, setChecking] = useState(false);
   const [takenRemote, setTakenRemote] = useState(false);
   const [remoteError, setRemoteError] = useState<string | null>(null);
@@ -913,7 +938,7 @@ export const PseudonymeScreen: React.FC = () => {
         setChecking(false);
       }
     }
-    updateUser({ pseudonym: clean });
+    updateUser({ pseudonym: clean, avatarUrl: avatarDraft });
     navigate('personnalisation');
   };
 
@@ -1035,15 +1060,33 @@ export const PseudonymeScreen: React.FC = () => {
           </div>
         </div>
 
+        {/* 50 Built-in Anonymous Avatars */}
+        <div className="flex flex-col gap-2">
+          <span className="font-label text-[12px] font-semibold text-on-surface-variant">
+            {lang === 'fr' ? 'Choisissez votre avatar anonyme (optionnel)' : 'Choose your anonymous avatar (optional)'}
+          </span>
+          <AvatarPicker
+            lang={lang}
+            value={avatarDraft}
+            initials={initials}
+            pseudonym={displayPreview}
+            onChange={setAvatarDraft}
+            compact
+          />
+        </div>
+
         {/* Preview Card */}
         <div className="flex flex-col gap-2">
           <span className="font-label text-[12px] font-semibold text-on-surface-variant">
             {lang === 'fr' ? 'Aperçu de votre identité anonyme' : 'Preview of your anonymous identity'}
           </span>
           <article className="bg-surface border border-border rounded-[16px] p-4 flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-primary-tint text-on-primary-tint border border-border flex items-center justify-center shrink-0">
-              <span className="font-label text-[14px] font-semibold">{initials}</span>
-            </div>
+            <Avatar
+              src={avatarDraft}
+              initials={initials}
+              alt={displayPreview}
+              size="lg"
+            />
             <div className="flex flex-col gap-0.5">
               <h2 className="font-title text-[16px] font-semibold text-on-surface">{displayPreview}</h2>
               <p className="font-body text-[14px] text-on-surface-variant">
@@ -1545,10 +1588,20 @@ export const IntentionsScreen: React.FC = () => {
 };
 
 export const ConfirmationScreen: React.FC = () => {
-  const { lang, navigate, resetToRoute, user, completeAuth, syncOnboardingToSupabase } = useApp();
+  const {
+    lang,
+    navigate,
+    resetToRoute,
+    user,
+    completeAuth,
+    syncOnboardingToSupabase,
+    signOut,
+  } = useApp();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [errorReason, setErrorReason] = useState<'pseudonym_taken' | 'session_missing' | 'unknown' | null>(null);
+  const [errorReason, setErrorReason] = useState<
+    'pseudonym_taken' | 'session_missing' | 'rls_denied' | 'fk_missing' | 'unknown' | null
+  >(null);
 
   const handleEnter = async () => {
     if (submitting) return;
@@ -1567,6 +1620,7 @@ export const ConfirmationScreen: React.FC = () => {
         setErrorReason(res.reason ?? 'unknown');
         return;
       }
+      markSharedAvatarSynced(getPreferenceScopeKey(user.id), user.avatarUrl);
       completeAuth();
       resetToRoute('home');
     } catch (err) {
@@ -1608,12 +1662,29 @@ export const ConfirmationScreen: React.FC = () => {
 
       <main className="flex-1 flex flex-col justify-center gap-6 py-6">
         <div className="bg-surface border border-border rounded-[20px] p-6 flex flex-col items-center text-center gap-4">
-          <div
-            className="w-16 h-16 rounded-full bg-success-tint text-on-success-tint flex items-center justify-center"
-            aria-hidden="true"
-          >
-            <span className="material-symbols-outlined text-[32px]">verified_user</span>
-          </div>
+          {user.avatarUrl ? (
+            <div className="relative">
+              <Avatar
+                src={user.avatarUrl}
+                initials={user.initials}
+                alt={user.pseudonym || 'Fluckero'}
+                size="xl"
+              />
+              <span
+                className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-success-tint text-on-success-tint border border-surface flex items-center justify-center"
+                aria-hidden="true"
+              >
+                <span className="material-symbols-outlined text-[15px]">verified_user</span>
+              </span>
+            </div>
+          ) : (
+            <div
+              className="w-16 h-16 rounded-full bg-success-tint text-on-success-tint flex items-center justify-center"
+              aria-hidden="true"
+            >
+              <span className="material-symbols-outlined text-[32px]">verified_user</span>
+            </div>
+          )}
 
           <div className="flex flex-col gap-2">
             <span className="font-mono text-[12px] text-primary">
@@ -1651,7 +1722,7 @@ export const ConfirmationScreen: React.FC = () => {
           {error && (
             <div
               role="alert"
-              className="w-full rounded-[12px] bg-error-tint text-on-error-tint px-4 py-3 text-left flex flex-col gap-2"
+              className="w-full rounded-[12px] bg-error-tint text-on-error-tint px-4 py-3 text-left flex flex-col gap-2.5"
             >
               <div className="flex items-start gap-2 font-label text-[13px]">
                 <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">
@@ -1659,24 +1730,37 @@ export const ConfirmationScreen: React.FC = () => {
                 </span>
                 <span>{error}</span>
               </div>
-              {errorReason === 'pseudonym_taken' && (
-                <button
-                  type="button"
-                  onClick={() => navigate('pseudonyme')}
-                  className="self-start font-label text-[12px] font-semibold underline"
-                >
-                  {lang === 'fr' ? 'Modifier mon pseudonyme' : 'Change my pseudonym'}
-                </button>
-              )}
-              {errorReason === 'session_missing' && (
-                <button
-                  type="button"
-                  onClick={() => navigate('login')}
-                  className="self-start font-label text-[12px] font-semibold underline"
-                >
-                  {lang === 'fr' ? 'Se reconnecter' : 'Sign in again'}
-                </button>
-              )}
+              <div className="flex flex-wrap items-center gap-4">
+                {errorReason === 'pseudonym_taken' && (
+                  <button
+                    type="button"
+                    onClick={() => navigate('pseudonyme')}
+                    className="font-label text-[12px] font-semibold underline"
+                  >
+                    {lang === 'fr' ? 'Modifier mon pseudonyme' : 'Change my pseudonym'}
+                  </button>
+                )}
+                {errorReason === 'session_missing' && (
+                  <button
+                    type="button"
+                    onClick={() => navigate('login')}
+                    className="font-label text-[12px] font-semibold underline"
+                  >
+                    {lang === 'fr' ? 'Se reconnecter' : 'Sign in again'}
+                  </button>
+                )}
+                {(errorReason === 'session_missing' ||
+                  errorReason === 'rls_denied' ||
+                  errorReason === 'fk_missing') && (
+                  <button
+                    type="button"
+                    onClick={signOut}
+                    className="font-label text-[12px] font-semibold underline"
+                  >
+                    {lang === 'fr' ? 'Changer de compte' : 'Switch account'}
+                  </button>
+                )}
+              </div>
             </div>
           )}
         </div>

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { AppShell } from '../components/AppShell';
+import { CircleConnectionsGraph } from '../components/CircleConnectionsGraph';
 import {
   Avatar,
   EditorialCardSkeleton,
@@ -12,7 +13,18 @@ import { useApp } from '../context/AppContext';
 import { VerificationLevel } from '../types';
 
 export const CercleScreen: React.FC = () => {
-  const { lang, t, members, publicDataLoading, navigate } = useApp();
+  const {
+    lang,
+    theme,
+    t,
+    user,
+    members,
+    contributions,
+    conversations,
+    discussionRequests,
+    publicDataLoading,
+    navigate,
+  } = useApp();
   const shouldReduceMotion = useReducedMotion();
 
   const [query, setQuery] = useState('');
@@ -155,6 +167,23 @@ export const CercleScreen: React.FC = () => {
         </LayoutGroup>
       </section>
 
+      {/* D3.js Interactive Circle Connections & Interaction Density */}
+      <CircleConnectionsGraph
+        members={members}
+        contributions={contributions}
+        conversations={conversations}
+        discussionRequests={discussionRequests}
+        currentUser={user}
+        selectedCategory={categoryFilter}
+        onSelectCategory={setCategoryFilter}
+        sectorFilter={sectorFilter}
+        verificationFilter={verificationFilter}
+        query={query}
+        lang={lang}
+        theme={theme}
+        loading={publicDataLoading}
+      />
+
       {/* Member Directory List */}
       <section aria-labelledby="cercle-suggestions" className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-2">
@@ -162,7 +191,14 @@ export const CercleScreen: React.FC = () => {
             {t('membersToDiscover')}
           </h2>
           <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">
-            {filteredMembers.length} {t('profilesCount')}
+            {filteredMembers.length}{' '}
+            {lang === 'fr'
+              ? filteredMembers.length <= 1
+                ? 'profil'
+                : 'profils'
+              : filteredMembers.length <= 1
+                ? 'profile'
+                : 'profiles'}
           </span>
         </div>
 

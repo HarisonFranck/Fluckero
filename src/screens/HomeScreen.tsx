@@ -24,7 +24,6 @@ export const HomeScreen: React.FC = () => {
     bookmarkedIds,
     followedQuestionIds,
     publicDataLoading,
-    isRealSession,
     pushPermission,
     softPushDismissed,
     setPushPromptOpen,
@@ -86,7 +85,7 @@ export const HomeScreen: React.FC = () => {
     : null;
 
   const showPushInviteCard =
-    isRealSession &&
+    user.isAuthenticated &&
     (pushPermission === 'default' || pushPermission === 'ios-needs-install') &&
     !softPushDismissed;
 
@@ -94,9 +93,12 @@ export const HomeScreen: React.FC = () => {
     <>
       <div className="bg-surface border border-border rounded-[16px] p-5 flex flex-col gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-full bg-primary-tint text-on-primary-tint border border-border flex items-center justify-center font-label text-[13px] font-semibold">
-            {user.initials}
-          </div>
+          <Avatar
+            src={user.avatarUrl}
+            initials={user.initials}
+            alt={user.pseudonym || 'Fluckero'}
+            size="md"
+          />
           <div className="min-w-0">
             <p className="font-title text-[15px] font-semibold text-on-surface truncate">
               {user.pseudonym || 'Fluckero'}
@@ -265,6 +267,51 @@ export const HomeScreen: React.FC = () => {
           </article>
         )}
       </section>
+
+      {showPushInviteCard && (
+        <div className="lg:hidden bg-surface border border-primary/20 rounded-[16px] p-4 flex items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <span className="w-9 h-9 rounded-[10px] bg-primary-tint text-primary inline-flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                notifications_active
+              </span>
+            </span>
+            <div className="min-w-0">
+              <p className="font-title text-[13px] font-semibold text-on-surface">
+                {lang === 'fr' ? 'Alertes nouveaux messages' : 'New message alerts'}
+              </p>
+              <p className="font-body text-[12px] leading-[17px] text-on-surface-variant">
+                {pushPermission === 'ios-needs-install'
+                  ? lang === 'fr'
+                    ? 'Ajoutez à l’écran d’accueil iOS pour activer les alertes.'
+                    : 'Add to iOS Home Screen to unlock message alerts.'
+                  : lang === 'fr'
+                    ? 'Soyez prévenu sur votre mobile à chaque nouveau message.'
+                    : 'Get alerted on your device when a new message arrives.'}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setPushPromptOpen(true)}
+              className="min-h-[34px] px-3 rounded-[9px] bg-primary text-on-primary font-label text-[11.5px] font-semibold hover:bg-primary-dark"
+            >
+              {lang === 'fr' ? 'Activer' : 'Enable'}
+            </button>
+            <button
+              type="button"
+              onClick={dismissPushPrompt}
+              aria-label={lang === 'fr' ? 'Ignorer' : 'Dismiss'}
+              className="w-7 h-7 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low"
+            >
+              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                close
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Section 2: Réponses intéressantes */}
       <section aria-labelledby="section-reponses" className="flex flex-col gap-3">

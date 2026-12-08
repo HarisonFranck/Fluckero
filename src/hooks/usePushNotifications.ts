@@ -1,37 +1,63 @@
-import { useCallback, useEffect, useState } from 'react';
-import { AppRoute, NotificationPreferences } from '../types';
-import { isAppleTouchDevice, isRunningStandalone } from './usePWAInstall';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  buildIncomingMessageNotificationPayload,
+  detectDevicePlatform,
+  DevicePlatformInfo,
+  PushPermissionState,
+  requestBrowserNotificationPermission,
+  resolvePushPermissionState,
+  shouldNotifyIncomingMessage,
+} from '../lib/pushNotifications';
+import { AppRoute, Language, NotificationPreferences } from '../types';
 
-export type PushPermissionState =
-  | 'default'
-  | 'granted'
-  | 'denied'
-  | 'ios-needs-install'
-  | 'unsupported';
+export type { PushPermissionState };
 
 const PROMPT_DISMISSED_KEY = 'fluckero_push_prompt_dismissed_v1';
 
-function detectPermissionState(): PushPermissionState {
-  if (typeof window === 'undefined') return 'unsupported';
-  const ios = isAppleTouchDevice();
-  const standalone = isRunningStandalone();
+interface AndroidFriendlyNotificationOptions extends NotificationOptions {
+  renotify?: boolean;
+  vibrate?: number[];
+}
 
-  // Per Apple iOS 16.4+ Safari Web Push spec, Notification API is only available
-  // once the web app is installed to the Home Screen (standalone display mode).
-  if (ios && !standalone && !('Notification' in window)) {
-    return 'ios-needs-install';
+async function resolveActiveServiceWorkerRegistration(): Promise<ServiceWorkerRegistration | null> {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    return null;
   }
 
-  if (!('Notification' in window)) {
-    return 'unsupported';
-  }
+  try {
+    const existing = await navigator.serviceWorker.getRegistration('/');
+    if (existing?.active) {
+      return existing;
+    }
 
-  return Notification.permission as PushPermissionState;
+    const readyOrTimeout = await Promise.race([
+      navigator.serviceWorker.ready.catch(() => null),
+      new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 1200)),
+    ]);
+
+    if (readyOrTimeout?.active) {
+      return readyOrTimeout;
+    }
+
+    // Attempt registration if not yet registered (e.g. mobile first boot)
+    const reg = await navigator.serviceWorker
+      .register('/sw.js', { scope: '/' })
+      .catch(() => null);
+    if (reg?.active) {
+      return reg;
+    }
+    return existing ?? reg ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function usePushNotifications(preferences?: NotificationPreferences) {
+  const [platformInfo, setPlatformInfo] = useState<DevicePlatformInfo>(() =>
+    detectDevicePlatform()
+  );
   const [permission, setPermission] = useState<PushPermissionState>(() =>
-    detectPermissionState()
+    resolvePushPermissionState()
   );
   const [isPrompting, setIsPrompting] = useState(false);
   const [softPromptDismissed, setSoftPromptDismissed] = useState<boolean>(() => {
@@ -41,9 +67,12 @@ export function usePushNotifications(preferences?: NotificationPreferences) {
       return false;
     }
   });
+  const seenMessageIdsRef = useRef<Set<string>>(new Set());
 
   const syncPermission = useCallback(() => {
-    setPermission(detectPermissionState());
+    const nextPlatform = detectDevicePlatform();
+    setPlatformInfo(nextPlatform);
+    setPermission(resolvePushPermissionState({ platformInfo: nextPlatform }));
   }, []);
 
   useEffect(() => {
@@ -52,11 +81,33 @@ export function usePushNotifications(preferences?: NotificationPreferences) {
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') syncPermission();
     };
+    const mql = window.matchMedia?.('(display-mode: standalone)');
+    const handleStandaloneChange = () => syncPermission();
+
     window.addEventListener('focus', handleFocus);
     document.addEventListener('visibilitychange', handleVisibility);
+    mql?.addEventListener?.('change', handleStandaloneChange);
+
+    let permissionStatus: PermissionStatus | null = null;
+    if ('permissions' in navigator && typeof navigator.permissions?.query === 'function') {
+      navigator.permissions
+        .query({ name: 'notifications' as PermissionName })
+        .then((status) => {
+          permissionStatus = status;
+          status.onchange = () => syncPermission();
+        })
+        .catch(() => {
+          // Safari iOS may throw on Permissions API for 'notifications'
+        });
+    }
+
     return () => {
       window.removeEventListener('focus', handleFocus);
       document.removeEventListener('visibilitychange', handleVisibility);
+      mql?.removeEventListener?.('change', handleStandaloneChange);
+      if (permissionStatus) {
+        permissionStatus.onchange = null;
+      }
     };
   }, [syncPermission]);
 
@@ -74,7 +125,9 @@ export function usePushNotifications(preferences?: NotificationPreferences) {
    * following Apple HIG & Google Material Design two-step permission guidance.
    */
   const requestPermission = useCallback(async (): Promise<PushPermissionState> => {
-    const current = detectPermissionState();
+    const detectedPlatform = detectDevicePlatform();
+    setPlatformInfo(detectedPlatform);
+    const current = resolvePushPermissionState({ platformInfo: detectedPlatform });
     if (current !== 'default') {
       setPermission(current);
       return current;
@@ -82,16 +135,23 @@ export function usePushNotifications(preferences?: NotificationPreferences) {
 
     setIsPrompting(true);
     try {
-      const result = await Notification.requestPermission();
-      const next = result as PushPermissionState;
+      const result = await requestBrowserNotificationPermission();
+      const next = resolvePushPermissionState({
+        platformInfo: detectDevicePlatform(),
+        notificationPermission: result,
+      });
       setPermission(next);
       if (next !== 'default') {
         dismissSoftPrompt();
       }
+      // Pre-warm Service Worker right after permission is granted on Android/iOS
+      if (next === 'granted') {
+        void resolveActiveServiceWorkerRegistration();
+      }
       return next;
     } catch {
       syncPermission();
-      return detectPermissionState();
+      return resolvePushPermissionState();
     } finally {
       setIsPrompting(false);
     }
@@ -104,6 +164,7 @@ export function usePushNotifications(preferences?: NotificationPreferences) {
       route?: AppRoute;
       targetId?: string;
       tag?: string;
+      renotify?: boolean;
       category?: keyof Omit<NotificationPreferences, 'userId' | 'updatedAt'>;
     }): Promise<boolean> => {
       if (typeof window === 'undefined' || !('Notification' in window)) return false;
@@ -113,26 +174,49 @@ export function usePushNotifications(preferences?: NotificationPreferences) {
         return false;
       }
 
-      const notifOptions: NotificationOptions = {
+      const route = opts.route ?? 'home';
+      const targetUrl = opts.targetId
+        ? `/?route=${encodeURIComponent(route)}&targetId=${encodeURIComponent(opts.targetId)}`
+        : `/?route=${encodeURIComponent(route)}`;
+
+      const notifOptions: AndroidFriendlyNotificationOptions = {
         body: opts.body,
         icon: '/icons/android-chrome-192x192.png',
         badge: '/icons/favicon-96x96.png',
         tag: opts.tag ?? 'fluckero-update',
+        renotify: Boolean(opts.renotify),
+        vibrate: [120, 40, 120],
         data: {
-          route: opts.route ?? 'home',
+          route,
           targetId: opts.targetId,
+          url: targetUrl,
         },
       };
 
       try {
-        if ('serviceWorker' in navigator) {
-          const reg = await navigator.serviceWorker.getRegistration();
-          if (reg && 'showNotification' in reg) {
-            await reg.showNotification(opts.title, notifOptions);
-            return true;
-          }
+        // Android Chrome & iOS 16.4+ Standalone PWA require ServiceWorkerRegistration.showNotification().
+        const reg = await resolveActiveServiceWorkerRegistration();
+        if (reg && 'showNotification' in reg) {
+          await reg.showNotification(opts.title, notifOptions);
+          return true;
         }
-        new Notification(opts.title, notifOptions);
+      } catch {
+        // Fall through to window.Notification if SW showNotification fails (e.g. non-active SW)
+      }
+
+      // Note: Android Chrome forbids `new Notification()` ("Illegal constructor"),
+      // so we wrap safely in try/catch and only construct on compatible browsers.
+      try {
+        const nativeNotif = new Notification(opts.title, notifOptions);
+        nativeNotif.onclick = () => {
+          window.focus();
+          window.dispatchEvent(
+            new CustomEvent('fluckero:navigate', {
+              detail: { route, targetId: opts.targetId },
+            })
+          );
+          nativeNotif.close();
+        };
         return true;
       } catch {
         return false;
@@ -141,13 +225,76 @@ export function usePushNotifications(preferences?: NotificationPreferences) {
     [preferences]
   );
 
+  const notifyIncomingMessage = useCallback(
+    async (params: {
+      messageId: string;
+      conversationId: string;
+      senderProfileId: string;
+      currentProfileId: string;
+      senderPseudonym?: string;
+      content: string;
+      lang: Language;
+      blockedMemberIds: string[];
+      activeRoute: AppRoute;
+      activeConversationId: string;
+      isDocumentVisible?: boolean;
+    }): Promise<boolean> => {
+      const allowed = shouldNotifyIncomingMessage({
+        messageId: params.messageId,
+        conversationId: params.conversationId,
+        senderProfileId: params.senderProfileId,
+        currentProfileId: params.currentProfileId,
+        blockedMemberIds: params.blockedMemberIds,
+        messagesNotificationsEnabled: preferences?.messages !== false,
+        activeRoute: params.activeRoute,
+        activeConversationId: params.activeConversationId,
+        isDocumentVisible:
+          params.isDocumentVisible ??
+          (typeof document !== 'undefined'
+            ? document.visibilityState === 'visible'
+            : true),
+        seenMessageIds: seenMessageIdsRef.current,
+      });
+
+      if (!allowed) return false;
+
+      if (params.messageId) {
+        seenMessageIdsRef.current.add(params.messageId);
+        if (seenMessageIdsRef.current.size > 200) {
+          const oldest = seenMessageIdsRef.current.values().next().value;
+          if (oldest) seenMessageIdsRef.current.delete(oldest);
+        }
+      }
+
+      const payload = buildIncomingMessageNotificationPayload({
+        conversationId: params.conversationId,
+        senderPseudonym: params.senderPseudonym,
+        content: params.content,
+        lang: params.lang,
+      });
+
+      return dispatchNativeNotification({
+        title: payload.title,
+        body: payload.body,
+        route: payload.route,
+        targetId: payload.targetId,
+        tag: payload.tag,
+        renotify: payload.renotify,
+        category: 'messages',
+      });
+    },
+    [dispatchNativeNotification, preferences?.messages]
+  );
+
   return {
+    platformInfo,
     permission,
     isPrompting,
     softPromptDismissed,
     dismissSoftPrompt,
     requestPermission,
     dispatchNativeNotification,
+    notifyIncomingMessage,
     syncPermission,
   };
 }

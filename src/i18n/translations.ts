@@ -87,6 +87,12 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     settings: 'Paramètres',
     signOut: 'Déconnexion',
     languageLabel: "Langue de l'application",
+    appearanceLabel: 'Apparence',
+    themeLight: 'Clair',
+    themeDark: 'Sombre',
+    circleConnectionsTitle: 'Réseau des cercles professionnels',
+    circleConnectionsSubtitle:
+      'Densité des interactions anonymes et passerelles d’expertises entre cercles.',
   },
   en: {
     brand: 'Fluckero',
@@ -174,5 +180,11 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     settings: 'Settings',
     signOut: 'Sign out',
     languageLabel: 'Application language',
+    appearanceLabel: 'Appearance',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    circleConnectionsTitle: 'Professional circle network',
+    circleConnectionsSubtitle:
+      'Density of anonymous interactions and expertise bridges across circles.',
   },
 };

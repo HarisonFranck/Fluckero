@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-primary: #133D2A;
@@ -37,6 +38,43 @@
   --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-label: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-primary: #47A876;
+  --color-on-primary: #071910;
+  --color-primary-dark: #388D62;
+  --color-on-primary-dark: #05130C;
+  --color-primary-tint: #172E23;
+  --color-on-primary-tint: #8CE0B3;
+  --color-background: #0D1210;
+  --color-on-background: #EDF2EE;
+  --color-surface: #141B18;
+  --color-on-surface: #EDF2EE;
+  --color-surface-container-low: #1A231F;
+  --color-on-surface-container-low: #E4ECE7;
+  --color-surface-container: #222E29;
+  --color-on-surface-container: #EDF2EE;
+  --color-on-surface-variant: #9BA9A2;
+  --color-outline: #798981;
+  --color-border: #26332D;
+  --color-success: #47B47D;
+  --color-on-success: #071910;
+  --color-success-tint: #152D22;
+  --color-on-success-tint: #8CE0B3;
+  --color-warning: #E5AA46;
+  --color-on-warning: #1A1205;
+  --color-warning-tint: #302411;
+  --color-on-warning-tint: #F5C97B;
+  --color-error: #EA6D75;
+  --color-on-error: #1C080A;
+  --color-error-tint: #35191D;
+  --color-on-error-tint: #F7A7AC;
 }
 
 .material-symbols-outlined {

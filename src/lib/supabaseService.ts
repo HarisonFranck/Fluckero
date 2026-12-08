@@ -156,9 +156,53 @@ export async function fetchRevealedPrivateProfile(
   return rows[0] ?? null;
 }
 
-export async function ensureUserAccountExists(userId: string): Promise<{ ok: boolean; error?: unknown }> {
+export async function verifyAndRefreshSupabaseSession() {
+  if (!supabase) {
+    return { ok: false as const, error: new Error('Supabase non configuré') };
+  }
+
+  let { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  let session = sessionData.session;
+
+  const expiresSoon =
+    typeof session?.expires_at === 'number' &&
+    session.expires_at * 1000 < Date.now() + 90_000;
+
+  if (!session?.access_token || expiresSoon) {
+    const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+    if (refreshed.session?.access_token) {
+      session = refreshed.session;
+      sessionError = null;
+    } else if (!session?.access_token) {
+      return {
+        ok: false as const,
+        error: refreshError ?? sessionError ?? new Error('AUTH_SESSION_MISSING'),
+      };
+    }
+  }
+
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError || !userData.user?.id) {
+    const { data: retryRefresh, error: retryErr } = await supabase.auth.refreshSession();
+    if (retryRefresh.session?.access_token && retryRefresh.user?.id) {
+      return { ok: true as const, user: retryRefresh.user };
+    }
+    return {
+      ok: false as const,
+      error: retryErr ?? userError ?? sessionError ?? new Error('AUTH_SESSION_INVALID'),
+    };
+  }
+
+  return { ok: true as const, user: userData.user };
+}
+
+export async function ensureUserAccountExists(userId: string): Promise<{
+  ok: boolean;
+  reason?: 'permission' | 'unknown';
+  error?: unknown;
+}> {
   if (!supabase || !isUuid(userId)) {
-    return { ok: false, error: new Error('Invalid user identifier') };
+    return { ok: false, reason: 'unknown', error: new Error('Invalid user identifier') };
   }
   const { data: existing, error: selectError } = await supabase
     .from('user_accounts')
@@ -168,20 +212,37 @@ export async function ensureUserAccountExists(userId: string): Promise<{ ok: boo
 
   if (existing?.id) return { ok: true };
 
-  const { error: insertError } = await supabase
-    .from('user_accounts')
-    .upsert(
-      {
-        id: userId,
-        account_status: 'active',
-      },
-      { onConflict: 'id', ignoreDuplicates: true }
-    );
+  const { error: insertError } = await supabase.from('user_accounts').insert({
+    id: userId,
+    account_status: 'active',
+  });
 
   if (insertError) {
-    return { ok: false, error: insertError };
+    const errObj = insertError as { code?: string; message?: string; status?: number };
+    const code = String(errObj.code ?? '');
+    const status = Number(errObj.status ?? 0);
+    const msg = String(errObj.message ?? '').toLowerCase();
+    if (code === '23505') {
+      return { ok: true };
+    }
+    console.warn('[Fluckero][Supabase] user_accounts insert failed', {
+      code,
+      status,
+      hasSelectError: Boolean(selectError),
+    });
+    const isPerm =
+      code === '42501' ||
+      status === 401 ||
+      status === 403 ||
+      msg.includes('row-level security') ||
+      msg.includes('permission');
+    return {
+      ok: false,
+      reason: isPerm ? 'permission' : 'unknown',
+      error: insertError,
+    };
   }
-  return { ok: true, error: selectError ?? undefined };
+  return { ok: true };
 }
 
 export async function upsertPrivateProfile(profile: PrivateProfile): Promise<{ ok: boolean; error?: unknown }> {
@@ -228,57 +289,126 @@ export async function checkPseudonymAvailable(
 export interface UpsertAnonymousProfileResult {
   profileId: string | null;
   error?: unknown;
-  reason?: 'pseudonym_taken' | 'permission' | 'invalid' | 'unknown';
+  reason?:
+    | 'pseudonym_taken'
+    | 'session_missing'
+    | 'rls_denied'
+    | 'fk_missing'
+    | 'invalid'
+    | 'unknown';
+}
+
+function classifyProfileWriteError(
+  error: unknown
+): 'pseudonym_taken' | 'rls_denied' | 'fk_missing' | 'unknown' {
+  const errObj = (error ?? {}) as { code?: string; message?: string; status?: number };
+  const code = String(errObj.code ?? '');
+  const status = Number(errObj.status ?? 0);
+  const msg = String(errObj.message ?? '').toLowerCase();
+  if (code === '23505' || msg.includes('duplicate') || msg.includes('pseudonym')) {
+    return 'pseudonym_taken';
+  }
+  if (code === '23503') {
+    return 'fk_missing';
+  }
+  if (
+    code === '42501' ||
+    status === 401 ||
+    status === 403 ||
+    msg.includes('row-level security') ||
+    msg.includes('permission')
+  ) {
+    return 'rls_denied';
+  }
+  return 'unknown';
 }
 
 export async function upsertAnonymousProfileWithResult(
   user: UserAccount
 ): Promise<UpsertAnonymousProfileResult> {
   const cleanPseudo = user.pseudonym.trim();
-  if (!supabase || !isUuid(user.id) || cleanPseudo.length < 3) {
+  if (!supabase || cleanPseudo.length < 3) {
     return { profileId: null, reason: 'invalid', error: new Error('Invalid profile payload') };
   }
 
-  const acctCheck = await ensureUserAccountExists(user.id);
-  if (!acctCheck.ok && acctCheck.error) {
-    // Continue to attempt upsert even if pre-check had RLS quirk, since trigger may have created it
+  const sessionCheck = await verifyAndRefreshSupabaseSession();
+  if (!sessionCheck.ok) {
+    return { profileId: null, reason: 'session_missing', error: sessionCheck.error };
   }
+
+  const authUserId = sessionCheck.user.id;
+  if (!isUuid(authUserId)) {
+    return { profileId: null, reason: 'session_missing', error: new Error('Invalid auth UID') };
+  }
+
+  const acctCheck = await ensureUserAccountExists(authUserId);
 
   const resolvedSector = user.sector.trim() || user.sectors[0]?.trim() || '';
   const resolvedDomain = user.domain.trim() || resolvedSector || 'Général';
 
-  const { data, error } = await supabase
+  const profilePayload = {
+    pseudonym: cleanPseudo,
+    avatar_url: user.avatarUrl ?? null,
+    tagline: user.tagline ?? '',
+    bio: user.bio ?? '',
+    domain: resolvedDomain,
+    sector: resolvedSector,
+    category: user.category || 'produit',
+    years_experience: Number.isFinite(user.yearsExperience) ? user.yearsExperience : 0,
+    visibility: user.visibility || 'public',
+    updated_at: new Date().toISOString(),
+  };
+
+  const { data: existingProf, error: lookupError } = await supabase
     .from('anonymous_profiles')
-    .upsert(
-      {
-        user_id: user.id,
-        pseudonym: cleanPseudo,
-        avatar_url: user.avatarUrl ?? null,
-        tagline: user.tagline ?? '',
-        bio: user.bio ?? '',
-        domain: resolvedDomain,
-        sector: resolvedSector,
-        category: user.category || 'produit',
-        years_experience: Number.isFinite(user.yearsExperience) ? user.yearsExperience : 0,
-        visibility: user.visibility || 'public',
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'user_id' }
-    )
     .select('id')
-    .single();
+    .eq('user_id', authUserId)
+    .maybeSingle();
+
+  if (lookupError) {
+    const errObj = lookupError as { code?: string; status?: number };
+    console.warn('[Fluckero][Supabase] anonymous_profiles lookup failed', {
+      code: errObj.code,
+      status: errObj.status,
+    });
+    return {
+      profileId: null,
+      reason: classifyProfileWriteError(lookupError),
+      error: lookupError,
+    };
+  }
+
+  const { data, error } = existingProf?.id
+    ? await supabase
+        .from('anonymous_profiles')
+        .update(profilePayload)
+        .eq('id', existingProf.id)
+        .eq('user_id', authUserId)
+        .select('id')
+        .single()
+    : await supabase
+        .from('anonymous_profiles')
+        .insert({
+          user_id: authUserId,
+          ...profilePayload,
+        })
+        .select('id')
+        .single();
 
   if (error || !data?.id) {
-    const errObj = (error ?? {}) as { code?: string; message?: string; status?: number };
-    const code = String(errObj.code ?? '');
-    const msg = String(errObj.message ?? '').toLowerCase();
-    if (code === '23505' || msg.includes('duplicate') || msg.includes('pseudonym')) {
-      return { profileId: null, reason: 'pseudonym_taken', error };
+    const errObj = (error ?? {}) as { code?: string; status?: number; hint?: string };
+    console.warn('[Fluckero][Supabase] anonymous_profiles write failed', {
+      operation: existingProf?.id ? 'update' : 'insert',
+      code: errObj.code,
+      status: errObj.status,
+      hint: errObj.hint,
+      userAccountCheckOk: acctCheck.ok,
+    });
+    const classified = classifyProfileWriteError(error);
+    if (classified === 'fk_missing' && acctCheck.reason === 'permission') {
+      return { profileId: null, reason: 'rls_denied', error: acctCheck.error ?? error };
     }
-    if (code === '42501' || msg.includes('row-level security') || msg.includes('permission')) {
-      return { profileId: null, reason: 'permission', error };
-    }
-    return { profileId: null, reason: 'unknown', error };
+    return { profileId: null, reason: classified, error };
   }
 
   const profileId = String(data.id);
@@ -370,7 +500,10 @@ export async function upsertAnonymousProfileWithResult(
     if (interestNames.length > 0) {
       await supabase
         .from('interests')
-        .upsert(interestNames.map((name) => ({ name, name_en: name })), { onConflict: 'name' });
+        .upsert(interestNames.map((name) => ({ name, name_en: name })), {
+          onConflict: 'name',
+          ignoreDuplicates: true,
+        });
       const { data: interestRows } = await supabase
         .from('interests')
         .select('id, name')
@@ -391,6 +524,79 @@ export async function upsertAnonymousProfileWithResult(
 export async function upsertAnonymousProfile(user: UserAccount): Promise<string | null> {
   const res = await upsertAnonymousProfileWithResult(user);
   return res.profileId;
+}
+
+export interface UpdateAvatarResult {
+  ok: boolean;
+  profileId?: string;
+  avatarUrl?: string;
+  reason?: 'session_missing' | 'profile_missing' | 'rls_denied' | 'unknown';
+  error?: unknown;
+}
+
+/**
+ * Atomic, lightweight cross-device update of `anonymous_profiles.avatar_url`.
+ * Avoids touching tags/junction tables or failing silently during avatar selection.
+ */
+export async function updateAnonymousAvatarInSupabase(
+  userId: string,
+  avatarUrl: string | null
+): Promise<UpdateAvatarResult> {
+  if (!supabase) {
+    return { ok: false, reason: 'unknown', error: new Error('Supabase not configured') };
+  }
+
+  const sessionCheck = await verifyAndRefreshSupabaseSession();
+  if (!sessionCheck.ok) {
+    return { ok: false, reason: 'session_missing', error: sessionCheck.error };
+  }
+
+  const authUserId = sessionCheck.user.id;
+  if (!isUuid(authUserId) || (userId && isUuid(userId) && userId !== authUserId)) {
+    return { ok: false, reason: 'session_missing', error: new Error('Session mismatch') };
+  }
+
+  const normalized = avatarUrl && avatarUrl.trim() ? avatarUrl.trim() : null;
+  const { data, error } = await supabase
+    .from('anonymous_profiles')
+    .update({
+      avatar_url: normalized,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('user_id', authUserId)
+    .select('id, avatar_url')
+    .maybeSingle();
+
+  if (error) {
+    return {
+      ok: false,
+      reason: classifyProfileWriteError(error) === 'rls_denied' ? 'rls_denied' : 'unknown',
+      error,
+    };
+  }
+
+  if (!data?.id) {
+    return { ok: false, reason: 'profile_missing' };
+  }
+
+  return {
+    ok: true,
+    profileId: String(data.id),
+    avatarUrl: data.avatar_url ? String(data.avatar_url) : undefined,
+  };
+}
+
+export async function fetchOwnAnonymousAvatarFromSupabase(
+  userId: string
+): Promise<string | undefined | null> {
+  if (!supabase || !isUuid(userId)) return null;
+  const { data, error } = await supabase
+    .from('anonymous_profiles')
+    .select('avatar_url')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data.avatar_url ? String(data.avatar_url) : undefined;
 }
 
 export async function upsertNotificationPreferences(prefs: NotificationPreferences): Promise<void> {

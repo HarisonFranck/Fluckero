@@ -7,7 +7,7 @@ import {
   NotificationPermissionSheet,
   OfflineBanner,
 } from './PermissionPrompts';
-import { EmptyStateCard, FluckeroLogo, ModalSheet } from './UI';
+import { Avatar, EmptyStateCard, FluckeroLogo, ModalSheet } from './UI';
 
 export type AppShellTab =
   | 'home'
@@ -47,6 +47,9 @@ export const AppShell: React.FC<{
   const {
     lang,
     setLang,
+    theme,
+    setTheme,
+    toggleTheme,
     t,
     user,
     navigate,
@@ -324,34 +327,73 @@ export const AppShell: React.FC<{
             <span className="whitespace-nowrap">{t('dailyQuestionLabel')}</span>
           </button>
 
-          {/* Compact Language Switcher */}
-          <div
-            role="group"
-            aria-label={lang === 'fr' ? 'Choix de la langue' : 'Language selector'}
-            className="grid grid-cols-2 gap-1 p-1 rounded-[10px] bg-surface-container-low border border-border"
-          >
-            <button
-              type="button"
-              onClick={() => setLang('fr')}
-              className={`min-h-[30px] rounded-[7px] font-label text-[12px] font-semibold transition-colors ${
-                lang === 'fr'
-                  ? 'bg-surface text-on-surface shadow-xs'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
+          {/* Compact Appearance & Language Switchers */}
+          <div className="flex flex-col gap-2">
+            <div
+              role="group"
+              aria-label={t('appearanceLabel')}
+              className="grid grid-cols-2 gap-1 p-1 rounded-[10px] bg-surface-container-low border border-border"
             >
-              Français
-            </button>
-            <button
-              type="button"
-              onClick={() => setLang('en')}
-              className={`min-h-[30px] rounded-[7px] font-label text-[12px] font-semibold transition-colors ${
-                lang === 'en'
-                  ? 'bg-surface text-on-surface shadow-xs'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
+              <button
+                type="button"
+                onClick={() => setTheme('light')}
+                aria-pressed={theme === 'light'}
+                className={`min-h-[30px] rounded-[7px] font-label text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                  theme === 'light'
+                    ? 'bg-surface text-on-surface shadow-xs'
+                    : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                  light_mode
+                </span>
+                <span>{t('themeLight')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme('dark')}
+                aria-pressed={theme === 'dark'}
+                className={`min-h-[30px] rounded-[7px] font-label text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                  theme === 'dark'
+                    ? 'bg-surface text-on-surface shadow-xs'
+                    : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                  dark_mode
+                </span>
+                <span>{t('themeDark')}</span>
+              </button>
+            </div>
+
+            <div
+              role="group"
+              aria-label={lang === 'fr' ? 'Choix de la langue' : 'Language selector'}
+              className="grid grid-cols-2 gap-1 p-1 rounded-[10px] bg-surface-container-low border border-border"
             >
-              English
-            </button>
+              <button
+                type="button"
+                onClick={() => setLang('fr')}
+                className={`min-h-[30px] rounded-[7px] font-label text-[12px] font-semibold transition-colors ${
+                  lang === 'fr'
+                    ? 'bg-surface text-on-surface shadow-xs'
+                    : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                Français
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`min-h-[30px] rounded-[7px] font-label text-[12px] font-semibold transition-colors ${
+                  lang === 'en'
+                    ? 'bg-surface text-on-surface shadow-xs'
+                    : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                English
+              </button>
+            </div>
           </div>
 
           {/* Account Summary Card */}
@@ -360,9 +402,12 @@ export const AppShell: React.FC<{
             onClick={() => navigate('mon-compte')}
             className="w-full p-2.5 rounded-[14px] bg-surface-container-low/70 hover:bg-surface-container-low border border-border flex items-center gap-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <div className="w-9 h-9 rounded-full bg-primary-tint text-on-primary-tint border border-primary/15 flex items-center justify-center shrink-0">
-              <span className="font-label text-[12px] font-semibold">{user.initials}</span>
-            </div>
+            <Avatar
+              src={user.avatarUrl}
+              initials={user.initials}
+              alt={user.pseudonym}
+              size="sm"
+            />
             <div className="flex-1 min-w-0">
               <p className="font-title text-[13px] font-semibold text-on-surface truncate">
                 {user.pseudonym}
@@ -454,9 +499,14 @@ export const AppShell: React.FC<{
               type="button"
               onClick={() => navigate('mon-compte')}
               aria-label={user.pseudonym}
-              className="w-10 h-10 rounded-full bg-primary-tint text-on-primary-tint border border-border flex items-center justify-center shrink-0 transition-colors hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="rounded-full shrink-0 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <span className="font-label text-[12px] font-semibold">{user.initials}</span>
+              <Avatar
+                src={user.avatarUrl}
+                initials={user.initials}
+                alt={user.pseudonym}
+                size="md"
+              />
             </button>
           </div>
         </header>
@@ -477,6 +527,26 @@ export const AppShell: React.FC<{
               </button>
 
               <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={
+                    theme === 'dark'
+                      ? lang === 'fr'
+                        ? 'Activer le mode clair'
+                        : 'Switch to light mode'
+                      : lang === 'fr'
+                        ? 'Activer le mode sombre'
+                        : 'Switch to dark mode'
+                  }
+                  aria-pressed={theme === 'dark'}
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface/90 text-on-surface border border-border transition-colors hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                    {theme === 'dark' ? 'light_mode' : 'dark_mode'}
+                  </span>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => setNotifOpen(true)}
@@ -513,9 +583,14 @@ export const AppShell: React.FC<{
                   type="button"
                   onClick={() => navigate('mon-compte')}
                   aria-label={user.pseudonym}
-                  className="w-10 h-10 rounded-full bg-primary-tint text-on-primary-tint border border-border flex items-center justify-center shrink-0 transition-colors hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="rounded-full shrink-0 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <span className="font-label text-[12px] font-semibold">{user.initials}</span>
+                  <Avatar
+                    src={user.avatarUrl}
+                    initials={user.initials}
+                    alt={user.pseudonym}
+                    size="md"
+                  />
                 </button>
               </div>
             </div>
@@ -574,12 +649,12 @@ export const AppShell: React.FC<{
             aria-label={lang === 'fr' ? 'Navigation principale mobile' : 'Mobile primary navigation'}
             onTouchStart={handleDockTouchStart}
             onTouchEnd={handleDockTouchEnd}
-            className="pointer-events-auto relative w-full max-w-[430px] rounded-[28px] p-1.5 bg-white/75 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/80 ring-1 ring-primary/[0.09] shadow-[0_16px_40px_-10px_rgba(19,61,42,0.24),0_4px_12px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.92)]"
+            className="pointer-events-auto relative w-full max-w-[430px] rounded-[28px] p-1.5 bg-white/75 dark:bg-[#141B18]/85 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/80 dark:border-white/12 ring-1 ring-primary/[0.09] dark:ring-white/[0.06] shadow-[0_16px_40px_-10px_rgba(19,61,42,0.24),0_4px_12px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.92)] dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.65),0_4px_12px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]"
           >
             {/* Subtle Apple-style top specular sheen */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-95"
+              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white dark:via-white/25 to-transparent opacity-95"
             />
 
             <LayoutGroup id="mobile-liquid-glass-dock">
@@ -611,7 +686,7 @@ export const AppShell: React.FC<{
                                 ? { duration: 0.01 }
                                 : { type: 'spring', stiffness: 440, damping: 30, mass: 0.78 }
                             }
-                            className="absolute inset-0 rounded-[22px] bg-primary/[0.12] border border-primary/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_rgba(19,61,42,0.08)]"
+                            className="absolute inset-0 rounded-[22px] bg-primary/[0.12] dark:bg-primary/[0.18] border border-primary/15 dark:border-primary/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_rgba(19,61,42,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_8px_rgba(0,0,0,0.25)]"
                             aria-hidden="true"
                           />
                         )}

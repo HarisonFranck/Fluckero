@@ -453,6 +453,55 @@ CREATE POLICY "editorial_topics_read_public"
   ON public.editorial_topics FOR SELECT TO anon, authenticated
   USING (status = 'published');
 
+-- Droits SQL explicites (indispensables si les tables ont été créées manuellement sans GRANT par défaut)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+
+GRANT SELECT ON
+  public.professional_domains,
+  public.sectors,
+  public.skill_categories,
+  public.skills,
+  public.intentions,
+  public.interests,
+  public.daily_questions,
+  public.editorial_topics,
+  public.anonymous_profiles,
+  public.profile_skills,
+  public.anonymous_experiences,
+  public.contributions,
+  public.contribution_comments,
+  public.contribution_reactions
+TO anon;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+
+-- Backfill idempotent des comptes existants + filet de sécurité trigger
+INSERT INTO public.user_accounts (id, account_status)
+SELECT id, 'active'
+FROM auth.users
+ON CONFLICT (id) DO NOTHING;
+
+CREATE OR REPLACE FUNCTION public.fluckero_ensure_user_account()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.user_accounts (id, account_status)
+  VALUES (NEW.id, 'active')
+  ON CONFLICT (id) DO NOTHING;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS fluckero_ensure_user_account_trigger ON auth.users;
+CREATE TRIGGER fluckero_ensure_user_account_trigger
+  AFTER INSERT ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.fluckero_ensure_user_account();
+
 -- Profils anonymes & paramètres compte
 ALTER TABLE public.user_accounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.anonymous_profiles ENABLE ROW LEVEL SECURITY;
@@ -461,8 +510,15 @@ ALTER TABLE public.notification_preferences ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "user_accounts_own" ON public.user_accounts;
-CREATE POLICY "user_accounts_own" ON public.user_accounts
-  FOR ALL TO authenticated USING (id = auth.uid()) WITH CHECK (id = auth.uid());
+DROP POLICY IF EXISTS "user_accounts_select_own" ON public.user_accounts;
+DROP POLICY IF EXISTS "user_accounts_insert_own" ON public.user_accounts;
+DROP POLICY IF EXISTS "user_accounts_update_own" ON public.user_accounts;
+CREATE POLICY "user_accounts_select_own" ON public.user_accounts
+  FOR SELECT TO authenticated USING (id = auth.uid());
+CREATE POLICY "user_accounts_insert_own" ON public.user_accounts
+  FOR INSERT TO authenticated WITH CHECK (id = auth.uid());
+CREATE POLICY "user_accounts_update_own" ON public.user_accounts
+  FOR UPDATE TO authenticated USING (id = auth.uid()) WITH CHECK (id = auth.uid());
 
 DROP POLICY IF EXISTS "anonymous_profiles_read" ON public.anonymous_profiles;
 CREATE POLICY "anonymous_profiles_read" ON public.anonymous_profiles
@@ -470,8 +526,15 @@ CREATE POLICY "anonymous_profiles_read" ON public.anonymous_profiles
   USING (visibility = 'public' OR user_id = auth.uid());
 
 DROP POLICY IF EXISTS "anonymous_profiles_write_own" ON public.anonymous_profiles;
-CREATE POLICY "anonymous_profiles_write_own" ON public.anonymous_profiles
-  FOR ALL TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+DROP POLICY IF EXISTS "anonymous_profiles_insert_own" ON public.anonymous_profiles;
+DROP POLICY IF EXISTS "anonymous_profiles_update_own" ON public.anonymous_profiles;
+DROP POLICY IF EXISTS "anonymous_profiles_delete_own" ON public.anonymous_profiles;
+CREATE POLICY "anonymous_profiles_insert_own" ON public.anonymous_profiles
+  FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
+CREATE POLICY "anonymous_profiles_update_own" ON public.anonymous_profiles
+  FOR UPDATE TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+CREATE POLICY "anonymous_profiles_delete_own" ON public.anonymous_profiles
+  FOR DELETE TO authenticated USING (user_id = auth.uid());
 
 DROP POLICY IF EXISTS "privacy_settings_own" ON public.profile_privacy_settings;
 CREATE POLICY "privacy_settings_own" ON public.profile_privacy_settings
@@ -486,6 +549,61 @@ CREATE POLICY "notif_prefs_own" ON public.notification_preferences
 DROP POLICY IF EXISTS "notifications_own" ON public.notifications;
 CREATE POLICY "notifications_own" ON public.notifications
   FOR ALL TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+
+-- Tables de liaison profil (domaines, secteurs, intentions, centres d'intérêt)
+ALTER TABLE public.profile_domains ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profile_sectors ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profile_intentions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profile_interests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.interests ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "interests_read" ON public.interests;
+CREATE POLICY "interests_read" ON public.interests
+  FOR SELECT TO anon, authenticated USING (true);
+DROP POLICY IF EXISTS "interests_insert_auth" ON public.interests;
+CREATE POLICY "interests_insert_auth" ON public.interests
+  FOR INSERT TO authenticated WITH CHECK (true);
+DROP POLICY IF EXISTS "interests_update_auth" ON public.interests;
+
+DROP POLICY IF EXISTS "profile_domains_read" ON public.profile_domains;
+CREATE POLICY "profile_domains_read" ON public.profile_domains
+  FOR SELECT TO anon, authenticated
+  USING (EXISTS (SELECT 1 FROM public.anonymous_profiles ap WHERE ap.id = profile_domains.profile_id AND (ap.visibility = 'public' OR ap.user_id = auth.uid())));
+DROP POLICY IF EXISTS "profile_domains_write_own" ON public.profile_domains;
+CREATE POLICY "profile_domains_write_own" ON public.profile_domains
+  FOR ALL TO authenticated
+  USING (EXISTS (SELECT 1 FROM public.anonymous_profiles ap WHERE ap.id = profile_domains.profile_id AND ap.user_id = auth.uid()))
+  WITH CHECK (EXISTS (SELECT 1 FROM public.anonymous_profiles ap WHERE ap.id = profile_domains.profile_id AND ap.user_id = auth.uid()));
+
+DROP POLICY IF EXISTS "profile_sectors_read" ON public.profile_sectors;
+CREATE POLICY "profile_sectors_read" ON public.profile_sectors
+  FOR SELECT TO anon, authenticated
+  USING (EXISTS (SELECT 1 FROM public.anonymous_profiles ap WHERE ap.id = profile_sectors.profile_id AND (ap.visibility = 'public' OR ap.user_id = auth.uid())));
+DROP POLICY IF EXISTS "profile_sectors_write_own" ON public.profile_sectors;
+CREATE POLICY "profile_sectors_write_own" ON public.profile_sectors
+  FOR ALL TO authenticated
+  USING (EXISTS (SELECT 1 FROM public.anonymous_profiles ap WHERE ap.id = profile_sectors.profile_id AND ap.user_id = auth.uid()))
+  WITH CHECK (EXISTS (SELECT 1 FROM public.anonymous_profiles ap WHERE ap.id = profile_sectors.profile_id AND ap.user_id = auth.uid()));
+
+DROP POLICY IF EXISTS "profile_intentions_read" ON public.profile_intentions;
+CREATE POLICY "profile_intentions_read" ON public.profile_intentions
+  FOR SELECT TO anon, authenticated
+  USING (EXISTS (SELECT 1 FROM public.anonymous_profiles ap WHERE ap.id = profile_intentions.profile_id AND (ap.visibility = 'public' OR ap.user_id = auth.uid())));
+DROP POLICY IF EXISTS "profile_intentions_write_own" ON public.profile_intentions;
+CREATE POLICY "profile_intentions_write_own" ON public.profile_intentions
+  FOR ALL TO authenticated
+  USING (EXISTS (SELECT 1 FROM public.anonymous_profiles ap WHERE ap.id = profile_intentions.profile_id AND ap.user_id = auth.uid()))
+  WITH CHECK (EXISTS (SELECT 1 FROM public.anonymous_profiles ap WHERE ap.id = profile_intentions.profile_id AND ap.user_id = auth.uid()));
+
+DROP POLICY IF EXISTS "profile_interests_read" ON public.profile_interests;
+CREATE POLICY "profile_interests_read" ON public.profile_interests
+  FOR SELECT TO anon, authenticated
+  USING (EXISTS (SELECT 1 FROM public.anonymous_profiles ap WHERE ap.id = profile_interests.profile_id AND (ap.visibility = 'public' OR ap.user_id = auth.uid())));
+DROP POLICY IF EXISTS "profile_interests_write_own" ON public.profile_interests;
+CREATE POLICY "profile_interests_write_own" ON public.profile_interests
+  FOR ALL TO authenticated
+  USING (EXISTS (SELECT 1 FROM public.anonymous_profiles ap WHERE ap.id = profile_interests.profile_id AND ap.user_id = auth.uid()))
+  WITH CHECK (EXISTS (SELECT 1 FROM public.anonymous_profiles ap WHERE ap.id = profile_interests.profile_id AND ap.user_id = auth.uid()));
 
 -- Helpers SECURITY DEFINER pour éviter les boucles RLS
 CREATE OR REPLACE FUNCTION public.is_moderator_or_admin(uid UUID)

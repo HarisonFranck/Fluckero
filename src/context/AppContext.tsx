@@ -23,6 +23,15 @@ import {
 } from '../lib/supabase';
 import { localizeGenericError } from '../lib/formErrors';
 import {
+  getPreferenceScopeKey,
+  markSharedAvatarSynced,
+  readSharedProfilePreferences,
+  resolveEffectiveAvatar,
+  subscribeSharedPreferencesUpdates,
+  writeSharedAvatarPreference,
+} from '../lib/sharedPreferences';
+import { DevicePlatformInfo, parseNotificationDeepLink } from '../lib/pushNotifications';
+import {
   buildCoherenceKey,
   serializeEvidenceReviewComment,
 } from '../lib/skillVerification';
@@ -36,6 +45,7 @@ import {
   createSkillEvidenceRecord,
   deactivateOwnAccountInSupabase,
   fetchCatalogsFromSupabase,
+  fetchOwnAnonymousAvatarFromSupabase,
   fetchPublicBoardData,
   fetchRevealedPrivateProfile,
   hydrateAuthenticatedSession,
@@ -58,6 +68,7 @@ import {
   toggleContributionHighlightInSupabase,
   toggleFollowQuestionInSupabase,
   toggleReactionInSupabase,
+  updateAnonymousAvatarInSupabase,
   updateDailyQuestionInSupabase,
   updateDiscussionRequestStatusInSupabase,
   updateEvidenceReviewCommentInSupabase,
@@ -68,6 +79,7 @@ import {
   upsertNotificationPreferences,
   upsertPrivateProfile,
   uploadSkillEvidenceFileToSupabase,
+  verifyAndRefreshSupabaseSession,
   verifyAndUpdateAuthPassword,
 } from '../lib/supabaseService';
 import {
@@ -75,6 +87,7 @@ import {
   AnonymousExperience,
   AnonymousProfile,
   AppRoute,
+  AppTheme,
   Contribution,
   Conversation,
   DailyQuestion,
@@ -110,6 +123,9 @@ export interface CatalogBundle {
 interface AppContextValue {
   lang: Language;
   setLang: (lang: Language) => void;
+  theme: AppTheme;
+  setTheme: (theme: AppTheme) => void;
+  toggleTheme: () => void;
   t: (key: string) => string;
   route: AppRoute;
   selectedMemberId: string;
@@ -137,6 +153,12 @@ interface AppContextValue {
 
   user: UserAccount;
   updateUser: (patch: Partial<UserAccount>) => void;
+  saveAvatarSelection: (avatarUrl: string | undefined) => Promise<{
+    ok: boolean;
+    persistedRemotely: boolean;
+    queuedOffline?: boolean;
+    error?: string;
+  }>;
   updatePrivacy: (patch: Partial<ProfilePrivacySettings>) => void;
   updateNotificationPreferences: (patch: Partial<NotificationPreferences>) => void;
   addUserSkill: (skill: Omit<ProfileSkill, 'id' | 'evidences'>) => void;
@@ -178,7 +200,7 @@ interface AppContextValue {
   signInWithSupabase: (email: string, password: string) => Promise<{ hasAnonymousProfile: boolean }>;
   syncOnboardingToSupabase: (overrides?: Partial<UserAccount>) => Promise<{
     ok: boolean;
-    reason?: 'pseudonym_taken' | 'session_missing' | 'unknown';
+    reason?: 'pseudonym_taken' | 'session_missing' | 'rls_denied' | 'fk_missing' | 'unknown';
     error?: string;
   }>;
   loadRevealedProfileForMember: (memberId: string) => Promise<void>;
@@ -266,6 +288,7 @@ interface AppContextValue {
   markNotificationRead: (id: string) => void;
 
   // Apple HIG & Google Material compliant push permission controls
+  pushPlatformInfo: DevicePlatformInfo;
   pushPermission: PushPermissionState;
   isPromptingPush: boolean;
   softPushDismissed: boolean;
@@ -280,6 +303,7 @@ interface AppContextValue {
 }
 
 const LANG_STORAGE_KEY = 'fluckero_lang_v1';
+const THEME_STORAGE_KEY = 'fluckero_theme_v1';
 
 const EMPTY_DAILY_QUESTION: DailyQuestion = {
   id: '',
@@ -364,10 +388,30 @@ function readInitialLang(): Language {
   return 'fr';
 }
 
+function readInitialTheme(): AppTheme {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark') return 'dark';
+  } catch {
+    // Ignore storage error
+  }
+  return 'light';
+}
+
+function syncDocumentTheme(theme: AppTheme) {
+  if (typeof document === 'undefined') return;
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute('content', theme === 'dark' ? '#0D1210' : '#05442D');
+  }
+}
+
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLangState] = useState<Language>(() => readInitialLang());
+  const [theme, setThemeState] = useState<AppTheme>(() => readInitialTheme());
   const [route, setRoute] = useState<AppRoute>('welcome');
   const [history, setHistory] = useState<AppRoute[]>([]);
   const [selectedMemberId, setSelectedMemberId] = useState<string>('');
@@ -414,13 +458,49 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [pushPromptOpen, setPushPromptOpen] = useState(false);
 
+  const routeRef = useRef<AppRoute>(route);
+  const selectedConversationIdRef = useRef<string>(selectedConversationId);
+  const conversationsRef = useRef<Conversation[]>(conversations);
+  const liveMembersRef = useRef<AnonymousProfile[]>(liveMembers);
+  const blockedMemberIdsRef = useRef<string[]>(blockedMemberIds);
+  const langRef = useRef<Language>(lang);
+  const pendingDeepLinkRef = useRef<{ route: AppRoute; targetId?: string } | null>(
+    typeof window !== 'undefined' ? parseNotificationDeepLink(window.location.search) : null
+  );
+
+  useEffect(() => {
+    routeRef.current = route;
+  }, [route]);
+
+  useEffect(() => {
+    selectedConversationIdRef.current = selectedConversationId;
+  }, [selectedConversationId]);
+
+  useEffect(() => {
+    conversationsRef.current = conversations;
+  }, [conversations]);
+
+  useEffect(() => {
+    liveMembersRef.current = liveMembers;
+  }, [liveMembers]);
+
+  useEffect(() => {
+    blockedMemberIdsRef.current = blockedMemberIds;
+  }, [blockedMemberIds]);
+
+  useEffect(() => {
+    langRef.current = lang;
+  }, [lang]);
+
   const {
+    platformInfo: pushPlatformInfo,
     permission: pushPermission,
     isPrompting: isPromptingPush,
     softPromptDismissed: softPushDismissed,
     dismissSoftPrompt: dismissPushPrompt,
     requestPermission: requestPushPermissionRaw,
     dispatchNativeNotification,
+    notifyIncomingMessage,
   } = usePushNotifications(user.notificationPreferences);
 
   const showToast = useCallback((msg: string) => {
@@ -521,7 +601,82 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
             hydratedUserIdRef.current = userId;
             setIsRealSession(true);
-            setUser(sessionData.userAccount);
+
+            const localPref = readSharedProfilePreferences(userId);
+            const resolvedAvatar = resolveEffectiveAvatar(
+              sessionData.userAccount.avatarUrl,
+              localPref
+            );
+            const reconciledAccount: UserAccount = {
+              ...sessionData.userAccount,
+              avatarUrl: resolvedAvatar.avatarUrl,
+            };
+
+            if (sessionData.hasAnonymousProfile) {
+              if (resolvedAvatar.needsRemotePush) {
+                void updateAnonymousAvatarInSupabase(
+                  userId,
+                  resolvedAvatar.avatarUrl ?? null
+                ).then((res) => {
+                  if (res.ok) {
+                    markSharedAvatarSynced(userId, resolvedAvatar.avatarUrl);
+                  }
+                });
+              } else {
+                markSharedAvatarSynced(userId, resolvedAvatar.avatarUrl);
+              }
+            }
+
+            setUser((prev) => {
+              if (
+                !sessionData.hasAnonymousProfile &&
+                (!prev.id || prev.id === userId || prev.id.startsWith('usr-'))
+              ) {
+                const draftAvatar =
+                  prev.avatarUrl ??
+                  resolvedAvatar.avatarUrl ??
+                  (localPref?.avatarUrl || undefined);
+                return {
+                  ...reconciledAccount,
+                  pseudonym: prev.pseudonym || reconciledAccount.pseudonym,
+                  initials: prev.pseudonym ? prev.initials : reconciledAccount.initials,
+                  avatarUrl: draftAvatar,
+                  tagline: prev.tagline || reconciledAccount.tagline,
+                  bio: prev.bio || reconciledAccount.bio,
+                  domain: prev.domain || reconciledAccount.domain,
+                  domains: prev.domains.length > 0 ? prev.domains : reconciledAccount.domains,
+                  sector: prev.sector || reconciledAccount.sector,
+                  sectors: prev.sectors.length > 0 ? prev.sectors : reconciledAccount.sectors,
+                  category: prev.pseudonym ? prev.category : reconciledAccount.category,
+                  yearsExperience:
+                    prev.yearsExperience > 0
+                      ? prev.yearsExperience
+                      : reconciledAccount.yearsExperience,
+                  skills: prev.skills.length > 0 ? prev.skills : reconciledAccount.skills,
+                  experiences:
+                    prev.experiences.length > 0
+                      ? prev.experiences
+                      : reconciledAccount.experiences,
+                  intentions:
+                    prev.intentions.length > 0
+                      ? prev.intentions
+                      : reconciledAccount.intentions,
+                  interests:
+                    prev.interests.length > 0
+                      ? prev.interests
+                      : reconciledAccount.interests,
+                  privateProfile: {
+                    ...reconciledAccount.privateProfile,
+                    ...prev.privateProfile,
+                    userId,
+                    contactEmail:
+                      prev.privateProfile.contactEmail ||
+                      reconciledAccount.privateProfile.contactEmail,
+                  },
+                };
+              }
+              return reconciledAccount;
+            });
             setBookmarkedIds(sessionData.bookmarkedIds);
             setFollowedQuestionIds(sessionData.followedQuestionIds);
             setDiscussionRequests(sessionData.discussionRequests);
@@ -622,6 +777,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     let active = true;
 
     const applyPostAuthRouting = (hasAnonymousProfile: boolean) => {
+      const pendingDeepLink = pendingDeepLinkRef.current;
+      if (hasAnonymousProfile && pendingDeepLink) {
+        pendingDeepLinkRef.current = null;
+        if (pendingDeepLink.route === 'conversation' && pendingDeepLink.targetId) {
+          setSelectedConversationId(pendingDeepLink.targetId);
+        } else if (pendingDeepLink.route === 'demande-discussion' && pendingDeepLink.targetId) {
+          setSelectedRequestId(pendingDeepLink.targetId);
+        } else if (pendingDeepLink.route === 'profil' && pendingDeepLink.targetId) {
+          setSelectedMemberId(pendingDeepLink.targetId);
+        }
+        if (window.location.search.includes('route=')) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+        setHistory([]);
+        setRoute(pendingDeepLink.route);
+        return;
+      }
+
       setRoute((currRoute) => {
         if (
           currRoute === 'welcome' ||
@@ -838,12 +1011,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                     ? 'dailyQuestion'
                     : 'replies';
 
+          const notifTag =
+            item.notificationType === 'message' && item.data.targetId
+              ? `fluckero-msg-${item.data.targetId}`
+              : `notif-${item.notificationType}`;
+
           void dispatchNativeNotification({
             title: item.title,
             body: item.body,
             route: item.data.targetRoute ?? 'home',
             targetId: item.data.targetId,
-            tag: `notif-${item.notificationType}`,
+            tag: notifTag,
+            renotify: item.notificationType === 'message',
             category: prefCategory,
           });
         }
@@ -865,42 +1044,63 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
           if (!convId || senderId === user.profileId) return;
 
-          setConversations((prev) =>
-            prev.map((c) => {
-              if (c.id !== convId) return c;
-              if (c.messages.some((m) => m.id === msgId)) return c;
-              return {
-                ...c,
-                unreadCount: c.unreadCount + 1,
-                lastTimestamp: createdAt,
-                messages: [
-                  ...c.messages,
-                  {
-                    id: msgId,
-                    conversationId: convId,
-                    senderProfileId: senderId,
-                    content,
-                    createdAt,
-                  },
-                ],
-              };
-            })
-          );
+          const isDocumentVisible =
+            typeof document === 'undefined' || document.visibilityState === 'visible';
+          const isViewingThisThread =
+            routeRef.current === 'conversation' &&
+            selectedConversationIdRef.current === convId &&
+            isDocumentVisible;
 
-          const sender = liveMembers.find((m) => m.id === senderId);
-          void dispatchNativeNotification({
-            title: sender
-              ? lang === 'fr'
-                ? `Message de ${sender.pseudonym}`
-                : `Message from ${sender.pseudonym}`
-              : lang === 'fr'
-                ? 'Nouveau message'
-                : 'New message',
-            body: content,
-            route: 'conversation',
-            targetId: convId,
-            tag: `conv-${convId}`,
-            category: 'messages',
+          const matchedKnownConversation = conversationsRef.current.some(
+            (c) => c.id === convId
+          );
+          if (matchedKnownConversation) {
+            setConversations((prev) =>
+              prev.map((c) => {
+                if (c.id !== convId) return c;
+                if (c.messages.some((m) => m.id === msgId)) return c;
+                return {
+                  ...c,
+                  unreadCount: isViewingThisThread ? 0 : c.unreadCount + 1,
+                  lastTimestamp: createdAt,
+                  messages: [
+                    ...c.messages,
+                    {
+                      id: msgId,
+                      conversationId: convId,
+                      senderProfileId: senderId,
+                      content,
+                      createdAt,
+                    },
+                  ],
+                };
+              })
+            );
+          }
+
+          if (!matchedKnownConversation) {
+            void hydrateAuthenticatedSession(user.id, user.email).then((sessionData) => {
+              if (sessionData) {
+                setConversations(sessionData.conversations);
+              }
+            });
+          } else if (isViewingThisThread) {
+            void markConversationReadInSupabase(convId, user.profileId);
+          }
+
+          const sender = liveMembersRef.current.find((m) => m.id === senderId);
+          void notifyIncomingMessage({
+            messageId: msgId,
+            conversationId: convId,
+            senderProfileId: senderId,
+            currentProfileId: user.profileId,
+            senderPseudonym: sender?.pseudonym,
+            content,
+            lang: langRef.current,
+            blockedMemberIds: blockedMemberIdsRef.current,
+            activeRoute: routeRef.current,
+            activeConversationId: selectedConversationIdRef.current,
+            isDocumentVisible,
           });
         }
       )
@@ -937,12 +1137,111 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           });
         }
       )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'anonymous_profiles',
+          filter: `user_id=eq.${user.id}`,
+        },
+        (payload) => {
+          const row = payload.new as Record<string, unknown>;
+          if (!('avatar_url' in row)) return;
+          const nextAvatar = row.avatar_url ? String(row.avatar_url) : undefined;
+          const localPref = readSharedProfilePreferences(user.id);
+          if (localPref?.pendingAvatarSync) return;
+          markSharedAvatarSynced(user.id, nextAvatar);
+          setUser((prev) =>
+            prev.avatarUrl === nextAvatar ? prev : { ...prev, avatarUrl: nextAvatar }
+          );
+        }
+      )
       .subscribe();
 
     return () => {
       void supabase?.removeChannel(channel);
     };
-  }, [dispatchNativeNotification, isRealSession, lang, liveMembers, user.email, user.id, user.profileId]);
+  }, [dispatchNativeNotification, isRealSession, notifyIncomingMessage, user.email, user.id, user.profileId]);
+
+  // Cross-device & cross-tab SharedPreferences synchronization (Web, Desktop, Mobile iOS & Android)
+  useEffect(() => {
+    const scopeKey = getPreferenceScopeKey(isRealSession ? user.id : null);
+
+    const applyAvatarToState = (nextAvatar: string | undefined) => {
+      setUser((prev) =>
+        prev.avatarUrl === nextAvatar ? prev : { ...prev, avatarUrl: nextAvatar }
+      );
+      if (user.profileId) {
+        setLiveMembers((prevMembers) =>
+          prevMembers.map((m) =>
+            m.id === user.profileId ? { ...m, avatarUrl: nextAvatar } : m
+          )
+        );
+        setContributions((prevContribs) =>
+          prevContribs.map((c) => ({
+            ...c,
+            authorAvatar: c.profileId === user.profileId ? nextAvatar : c.authorAvatar,
+            comments: c.comments.map((cm) =>
+              cm.profileId === user.profileId ? { ...cm, authorAvatar: nextAvatar } : cm
+            ),
+          }))
+        );
+      }
+    };
+
+    const unsubscribe = subscribeSharedPreferencesUpdates((changedScope, nextAvatar) => {
+      if (changedScope !== scopeKey) return;
+      applyAvatarToState(nextAvatar);
+    });
+
+    const syncWithRemote = async () => {
+      if (!isRealSession || !supabase || !user.id) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
+      const localPref = readSharedProfilePreferences(user.id);
+      if (localPref?.pendingAvatarSync) {
+        const pendingVal = localPref.avatarUrl ?? null;
+        const res = await updateAnonymousAvatarInSupabase(user.id, pendingVal);
+        if (res.ok) {
+          markSharedAvatarSynced(user.id, res.avatarUrl);
+          applyAvatarToState(res.avatarUrl);
+        }
+        return;
+      }
+
+      const remoteAvatar = await fetchOwnAnonymousAvatarFromSupabase(user.id);
+      if (remoteAvatar === null) return;
+      if (remoteAvatar !== user.avatarUrl) {
+        markSharedAvatarSynced(user.id, remoteAvatar);
+        applyAvatarToState(remoteAvatar);
+      }
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        void syncWithRemote();
+      }
+    };
+    const handleOnline = () => {
+      void syncWithRemote();
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, [isRealSession, user.avatarUrl, user.id, user.profileId]);
+
+  useEffect(() => {
+    syncDocumentTheme(theme);
+  }, [theme]);
 
   const setLang = useCallback((next: Language) => {
     setLangState(next);
@@ -952,6 +1251,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch {
       // Ignore storage error
     }
+  }, []);
+
+  const setTheme = useCallback((next: AppTheme) => {
+    setThemeState(next);
+    syncDocumentTheme(next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage error
+    }
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => {
+      const next: AppTheme = prev === 'dark' ? 'light' : 'dark';
+      syncDocumentTheme(next);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {
+        // Ignore storage error
+      }
+      return next;
+    });
   }, []);
 
   const t = useCallback(
@@ -984,24 +1306,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
-  // Listen for notificationclick deep links from Service Worker
+  // Listen for notificationclick deep links from Service Worker & direct Notification clicks
   useEffect(() => {
-    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    const handleRoutePayload = (nextRoute?: AppRoute, targetId?: string) => {
+      if (!nextRoute) return;
+      if (nextRoute === 'conversation' && targetId) {
+        navigate('conversation', { conversationId: targetId });
+      } else if (nextRoute === 'demande-discussion' && targetId) {
+        navigate('demande-discussion', { requestId: targetId });
+      } else {
+        navigate(nextRoute);
+      }
+    };
+
+    const handleCustomNavigate = (event: Event) => {
+      const detail = (event as CustomEvent<{ route?: AppRoute; targetId?: string }>).detail;
+      handleRoutePayload(detail?.route, detail?.targetId);
+    };
+    window.addEventListener('fluckero:navigate', handleCustomNavigate);
+
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+      return () => window.removeEventListener('fluckero:navigate', handleCustomNavigate);
+    }
+
     const handleSwMessage = (event: MessageEvent) => {
       if (event.data?.type === 'FLUCKERO_NAVIGATE' && event.data.route) {
-        const nextRoute = event.data.route as AppRoute;
-        const targetId = event.data.targetId as string | undefined;
-        if (nextRoute === 'conversation' && targetId) {
-          navigate('conversation', { conversationId: targetId });
-        } else if (nextRoute === 'demande-discussion' && targetId) {
-          navigate('demande-discussion', { requestId: targetId });
-        } else {
-          navigate(nextRoute);
-        }
+        handleRoutePayload(
+          event.data.route as AppRoute,
+          event.data.targetId as string | undefined
+        );
       }
     };
     navigator.serviceWorker.addEventListener('message', handleSwMessage);
-    return () => navigator.serviceWorker.removeEventListener('message', handleSwMessage);
+    return () => {
+      window.removeEventListener('fluckero:navigate', handleCustomNavigate);
+      navigator.serviceWorker.removeEventListener('message', handleSwMessage);
+    };
   }, [navigate]);
 
   const goBack = useCallback(() => {
@@ -1036,16 +1376,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const sendTestPushNotification = useCallback(async (): Promise<boolean> => {
     const ok = await dispatchNativeNotification({
-      title: 'Fluckero',
+      title:
+        lang === 'fr'
+          ? 'Nouveau message · Aperçu Fluckero'
+          : 'New message · Fluckero Preview',
       body:
         lang === 'fr'
-          ? 'Les alertes en temps réel sont actives pour vos échanges et la question du jour.'
-          : 'Real-time alerts are active for your conversations and the daily question.',
-      route: 'home',
-      tag: 'fluckero-test',
+          ? 'Vous recevrez vos nouveaux messages privés ici sur votre appareil mobile ou bureau.'
+          : 'Incoming private messages will appear like this on your mobile or desktop device.',
+      route: 'messagerie',
+      tag: 'fluckero-msg-test',
+      renotify: true,
+      category: 'messages',
     });
     if (ok) {
-      showToast(lang === 'fr' ? 'Notification envoyée' : 'Test notification sent');
+      showToast(lang === 'fr' ? 'Notification locale envoyée' : 'Local notification sent');
     }
     return ok;
   }, [dispatchNativeNotification, lang, showToast]);
@@ -1064,8 +1409,95 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [isRealSession, lang, showToast]
   );
 
+  const syncAvatarLocally = useCallback(
+    (nextAvatar: string | undefined, targetProfileId?: string) => {
+      const profId = targetProfileId ?? user.profileId;
+      if (!profId) return;
+      setLiveMembers((prevMembers) =>
+        prevMembers.map((m) =>
+          m.id === profId ? { ...m, avatarUrl: nextAvatar } : m
+        )
+      );
+      setContributions((prevContribs) =>
+        prevContribs.map((c) => ({
+          ...c,
+          authorAvatar: c.profileId === profId ? nextAvatar : c.authorAvatar,
+          comments: c.comments.map((cm) =>
+            cm.profileId === profId ? { ...cm, authorAvatar: nextAvatar } : cm
+          ),
+        }))
+      );
+    },
+    [user.profileId]
+  );
+
+  const saveAvatarSelection = useCallback(
+    async (
+      avatarUrl: string | undefined
+    ): Promise<{
+      ok: boolean;
+      persistedRemotely: boolean;
+      queuedOffline?: boolean;
+      error?: string;
+    }> => {
+      const normalized =
+        avatarUrl && avatarUrl.trim().length > 0 ? avatarUrl.trim() : undefined;
+      const scopeKey = getPreferenceScopeKey(isRealSession ? user.id : null);
+
+      setUser((prev) => ({
+        ...prev,
+        avatarUrl: normalized,
+        updatedAt: new Date().toISOString(),
+      }));
+      syncAvatarLocally(normalized);
+      writeSharedAvatarPreference(scopeKey, normalized, Boolean(isRealSession));
+
+      if (!isRealSession || !supabase || !user.id) {
+        return { ok: true, persistedRemotely: false };
+      }
+
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        return { ok: true, persistedRemotely: false, queuedOffline: true };
+      }
+
+      const res = await updateAnonymousAvatarInSupabase(user.id, normalized ?? null);
+      if (res.ok) {
+        markSharedAvatarSynced(scopeKey, normalized);
+        if (res.profileId && !user.profileId) {
+          setUser((prev) => ({ ...prev, profileId: res.profileId! }));
+        }
+        return { ok: true, persistedRemotely: true };
+      }
+
+      if (res.reason === 'profile_missing') {
+        // Onboarding still in progress; keep queued until syncOnboardingToSupabase runs
+        return { ok: true, persistedRemotely: false, queuedOffline: true };
+      }
+
+      if (res.reason === 'session_missing' || res.reason === 'rls_denied') {
+        return {
+          ok: false,
+          persistedRemotely: false,
+          error:
+            lang === 'fr'
+              ? 'Votre session a expiré. Reconnectez-vous pour synchroniser votre avatar sur vos appareils.'
+              : 'Your session expired. Sign in again to sync your avatar across devices.',
+        };
+      }
+
+      // Transient network error: preserve in SharedPreferences for auto-sync when back online
+      return { ok: true, persistedRemotely: false, queuedOffline: true };
+    },
+    [isRealSession, lang, syncAvatarLocally, user.id, user.profileId]
+  );
+
   const updateUser = useCallback(
     (patch: Partial<UserAccount>) => {
+      const hasAvatarPatch = 'avatarUrl' in patch;
+      let nextUserSnapshot: UserAccount | null = null;
+      const isMidOnboarding =
+        route === 'pseudonyme' || route === 'personnalisation' || route === 'intentions';
+
       setUser((prev) => {
         const updated = { ...prev, ...patch, updatedAt: new Date().toISOString() };
         if (patch.pseudonym) {
@@ -1077,32 +1509,88 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             : clean.slice(0, 2).toUpperCase();
           updated.initials = init || 'FL';
         }
-        const isMidOnboarding =
-          route === 'pseudonyme' || route === 'personnalisation' || route === 'intentions';
-        if (isRealSession && !isMidOnboarding) {
-          if (patch.privateProfile) {
-            void upsertPrivateProfile(updated.privateProfile);
-          }
-          if (
-            patch.pseudonym !== undefined ||
-            patch.tagline !== undefined ||
-            patch.bio !== undefined ||
-            patch.domain !== undefined ||
-            patch.domains !== undefined ||
-            patch.sector !== undefined ||
-            patch.sectors !== undefined ||
-            patch.interests !== undefined ||
-            patch.intentions !== undefined ||
-            patch.yearsExperience !== undefined ||
-            patch.visibility !== undefined
-          ) {
-            void upsertAnonymousProfile(updated);
-          }
-        }
+        nextUserSnapshot = updated;
         return updated;
       });
+
+      const snapshot = nextUserSnapshot ?? { ...user, ...patch };
+      if (hasAvatarPatch) {
+        const scopeKey = getPreferenceScopeKey(isRealSession ? snapshot.id : null);
+        writeSharedAvatarPreference(
+          scopeKey,
+          snapshot.avatarUrl,
+          Boolean(isRealSession)
+        );
+      }
+
+      if (hasAvatarPatch || patch.pseudonym !== undefined) {
+        const targetProfId = snapshot.profileId;
+        if (targetProfId) {
+          setLiveMembers((prevMembers) =>
+            prevMembers.map((m) =>
+              m.id === targetProfId
+                ? {
+                    ...m,
+                    avatarUrl: snapshot.avatarUrl,
+                    pseudonym: snapshot.pseudonym,
+                    initials: snapshot.initials,
+                  }
+                : m
+            )
+          );
+          setContributions((prevContribs) =>
+            prevContribs.map((c) => ({
+              ...c,
+              authorAvatar: c.profileId === targetProfId ? snapshot.avatarUrl : c.authorAvatar,
+              authorPseudonym:
+                c.profileId === targetProfId ? snapshot.pseudonym : c.authorPseudonym,
+              authorInitials:
+                c.profileId === targetProfId ? snapshot.initials : c.authorInitials,
+              comments: c.comments.map((cm) =>
+                cm.profileId === targetProfId
+                  ? {
+                      ...cm,
+                      authorAvatar: snapshot.avatarUrl,
+                      authorPseudonym: snapshot.pseudonym,
+                      authorInitials: snapshot.initials,
+                    }
+                  : cm
+              ),
+            }))
+          );
+        }
+      }
+
+      if (isRealSession && !isMidOnboarding) {
+        if (patch.privateProfile) {
+          void upsertPrivateProfile(snapshot.privateProfile);
+        }
+        if (
+          patch.pseudonym !== undefined ||
+          hasAvatarPatch ||
+          patch.tagline !== undefined ||
+          patch.bio !== undefined ||
+          patch.domain !== undefined ||
+          patch.domains !== undefined ||
+          patch.sector !== undefined ||
+          patch.sectors !== undefined ||
+          patch.interests !== undefined ||
+          patch.intentions !== undefined ||
+          patch.yearsExperience !== undefined ||
+          patch.visibility !== undefined
+        ) {
+          void upsertAnonymousProfile(snapshot).then((profId) => {
+            if (profId && hasAvatarPatch) {
+              markSharedAvatarSynced(
+                getPreferenceScopeKey(snapshot.id),
+                snapshot.avatarUrl
+              );
+            }
+          });
+        }
+      }
     },
-    [isRealSession, route]
+    [isRealSession, route, user]
   );
 
   const updatePrivacy = useCallback(
@@ -1636,40 +2124,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       overrides?: Partial<UserAccount>
     ): Promise<{
       ok: boolean;
-      reason?: 'pseudonym_taken' | 'session_missing' | 'unknown';
+      reason?: 'pseudonym_taken' | 'session_missing' | 'rls_denied' | 'fk_missing' | 'unknown';
       error?: string;
     }> => {
       if (!supabase) return { ok: true };
 
-      let activeUserId =
-        user.id && !user.id.startsWith('usr-') ? user.id : '';
-      let activeEmail = overrides?.email ?? user.email;
-
-      if (!activeUserId) {
-        const { data: sessionRes } = await supabase.auth.getSession();
-        if (sessionRes.session?.user) {
-          activeUserId = sessionRes.session.user.id;
-          activeEmail = activeEmail || sessionRes.session.user.email || '';
-        }
-      }
-      if (!activeUserId) {
-        const { data: authUserRes } = await supabase.auth.getUser();
-        if (authUserRes.user) {
-          activeUserId = authUserRes.user.id;
-          activeEmail = activeEmail || authUserRes.user.email || '';
-        }
-      }
-
-      if (!activeUserId) {
+      const sessionCheck = await verifyAndRefreshSupabaseSession();
+      if (!sessionCheck.ok) {
         return {
           ok: false,
           reason: 'session_missing',
           error:
             lang === 'fr'
-              ? 'Votre session n’est plus active. Veuillez vous reconnecter pour finaliser votre profil.'
-              : 'Your session is no longer active. Please sign in again to complete your profile.',
+              ? 'Votre session n’est plus active ou a expiré. Veuillez vous reconnecter pour finaliser votre profil.'
+              : 'Your session is no longer active or has expired. Please sign in again to complete your profile.',
         };
       }
+
+      const activeUserId = sessionCheck.user.id;
+      const activeEmail =
+        overrides?.email || sessionCheck.user.email || user.email || '';
 
       const targetUser: UserAccount = {
         ...user,
@@ -1687,11 +2161,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       const privRes = await upsertPrivateProfile(targetUser.privateProfile);
       if (!privRes.ok && privRes.error) {
-        // Non-blocking fallback handled below if user_accounts was missing
+        const privErr = privRes.error as { code?: string; status?: number };
+        console.warn('[Fluckero][Supabase] private_profiles upsert warning', {
+          code: privErr.code,
+          status: privErr.status,
+        });
       }
 
       const profRes = await upsertAnonymousProfileWithResult(targetUser);
       if (!profRes.profileId) {
+        if (profRes.reason === 'session_missing') {
+          return {
+            ok: false,
+            reason: 'session_missing',
+            error:
+              lang === 'fr'
+                ? 'Votre session n’est plus active ou a expiré. Veuillez vous reconnecter pour finaliser votre profil.'
+                : 'Your session is no longer active or has expired. Please sign in again to complete your profile.',
+          };
+        }
         if (profRes.reason === 'pseudonym_taken') {
           return {
             ok: false,
@@ -1700,6 +2188,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               lang === 'fr'
                 ? 'Ce pseudonyme vient d’être pris par un autre membre. Modifiez-le à l’étape précédente.'
                 : 'This pseudonym was just taken by another member. Please update it in the previous step.',
+          };
+        }
+        if (profRes.reason === 'rls_denied' || profRes.reason === 'fk_missing') {
+          return {
+            ok: false,
+            reason: profRes.reason,
+            error:
+              lang === 'fr'
+                ? 'Votre session est bien active, mais les permissions de la base Supabase (RLS ou droits SQL) bloquent la création du profil anonyme. Exécutez le script supabase/seed_and_security.sql mis à jour dans votre SQL Editor Supabase puis réessayez.'
+                : 'Your session is active, but Supabase database permissions (RLS or SQL grants) blocked saving your anonymous profile. Run the updated supabase/seed_and_security.sql script in your Supabase SQL Editor and try again.',
           };
         }
         return {
@@ -1758,9 +2256,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         },
       }));
 
+      void fetchPublicBoardData().then((publicData) => {
+        if (publicData) {
+          applyPublicBoard(publicData, activeUserId);
+        }
+      });
+
       return { ok: true };
     },
-    [lang, user]
+    [applyPublicBoard, lang, user]
   );
 
   const loadRevealedProfileForMember = useCallback(
@@ -1793,10 +2297,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const completeAuth = useCallback((email?: string) => {
+    const previewPref = readSharedProfilePreferences('preview');
     setUser((prev) => ({
       ...prev,
       isAuthenticated: true,
       email: email || prev.email,
+      avatarUrl: prev.avatarUrl ?? (previewPref?.avatarUrl || undefined),
     }));
   }, []);
 
@@ -1912,6 +2418,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         questionDomain: targetQuestion.domain,
         authorPseudonym: user.pseudonym,
         authorDomain: user.skills[0]?.name ?? user.domain,
+        authorAvatar: user.avatarUrl,
         authorInitials: user.initials,
         verificationBadge: user.skills[0]?.verificationLevel ?? 'declared',
         content: trimmed,
@@ -1941,6 +2448,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       lang,
       pastQuestions,
       showToast,
+      user.avatarUrl,
       user.domain,
       user.initials,
       user.profileId,
@@ -1967,6 +2475,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                     profileId: user.profileId,
                     parentCommentId,
                     authorPseudonym: user.pseudonym,
+                    authorAvatar: user.avatarUrl,
                     authorInitials: user.initials,
                     content: trimmed,
                     moderationStatus: 'visible',
@@ -1999,7 +2508,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       showToast(lang === 'fr' ? 'Commentaire publié' : 'Comment posted');
     },
-    [isRealSession, lang, showToast, user.initials, user.profileId, user.pseudonym]
+    [isRealSession, lang, showToast, user.avatarUrl, user.initials, user.profileId, user.pseudonym]
   );
 
   const markConversationRead = useCallback(
@@ -3029,6 +3538,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const value: AppContextValue = {
     lang,
     setLang,
+    theme,
+    setTheme,
+    toggleTheme,
     t,
     route,
     selectedMemberId,
@@ -3045,6 +3557,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     updateDailyQuestion,
     user,
     updateUser,
+    saveAvatarSelection,
     updatePrivacy,
     updateNotificationPreferences,
     addUserSkill,
@@ -3112,6 +3625,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     pendingRevealRequestsCount,
     markAllNotificationsRead,
     markNotificationRead,
+    pushPlatformInfo,
     pushPermission,
     isPromptingPush,
     softPushDismissed,

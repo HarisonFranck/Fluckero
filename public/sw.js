@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fluckero-shell-v1';
+const CACHE_NAME = 'fluckero-shell-v2';
 const CORE_ASSETS = [
   '/',
   '/manifest.webmanifest',
@@ -69,6 +69,7 @@ self.addEventListener('push', (event) => {
     route: 'home',
     targetId: undefined,
     tag: 'fluckero-activity',
+    renotify: false,
   };
 
   if (event.data) {
@@ -80,16 +81,23 @@ self.addEventListener('push', (event) => {
     }
   }
 
+  const route = payload.route || 'home';
+  const targetUrl = payload.targetId
+    ? `/?route=${encodeURIComponent(route)}&targetId=${encodeURIComponent(payload.targetId)}`
+    : `/?route=${encodeURIComponent(route)}`;
+
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
       icon: '/icons/android-chrome-192x192.png',
       badge: '/icons/favicon-96x96.png',
       tag: payload.tag || 'fluckero-activity',
-      renotify: false,
+      renotify: Boolean(payload.renotify),
+      vibrate: [120, 40, 120],
       data: {
-        route: payload.route || 'home',
+        route,
         targetId: payload.targetId,
+        url: targetUrl,
       },
     })
   );
@@ -100,22 +108,27 @@ self.addEventListener('notificationclick', (event) => {
   const data = event.notification.data || {};
   const route = data.route || 'home';
   const targetId = data.targetId;
+  const targetUrl =
+    data.url ||
+    (targetId
+      ? `/?route=${encodeURIComponent(route)}&targetId=${encodeURIComponent(targetId)}`
+      : `/?route=${encodeURIComponent(route)}`);
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
         if ('focus' in client) {
-          client.focus();
-          client.postMessage({
-            type: 'FLUCKERO_NAVIGATE',
-            route,
-            targetId,
+          return client.focus().then(() => {
+            client.postMessage({
+              type: 'FLUCKERO_NAVIGATE',
+              route,
+              targetId,
+            });
           });
-          return;
         }
       }
       if (self.clients.openWindow) {
-        return self.clients.openWindow('/');
+        return self.clients.openWindow(targetUrl);
       }
       return undefined;
     })

@@ -608,7 +608,7 @@ export const AdminScreen: React.FC = () => {
                                     </button>
                                     <button
                                       type="submit"
-                                      className="px-3 py-1 rounded-[8px] bg-error text-white font-label text-[11px] font-semibold"
+                                      className="px-3 py-1 rounded-[8px] bg-error text-on-error font-label text-[11px] font-semibold"
                                     >
                                       {lang === 'fr' ? 'Confirmer le refus' : 'Confirm rejection'}
                                     </button>

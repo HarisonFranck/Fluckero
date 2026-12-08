@@ -1,4 +1,5 @@
 export type Language = 'fr' | 'en';
+export type AppTheme = 'light' | 'dark';
 
 // ============================================================
 // ENUMS ALIGNED WITH SUPABASE CHECK CONSTRAINTS

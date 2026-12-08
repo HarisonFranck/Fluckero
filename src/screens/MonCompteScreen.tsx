@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { AppShell } from '../components/AppShell';
+import { AvatarPicker } from '../components/AvatarPicker';
 import { DeviceCapabilitiesCard } from '../components/PermissionPrompts';
 import { SkillVerificationModal } from '../components/SkillVerificationModal';
-import { ModalSheet, VerificationBadge } from '../components/UI';
+import { Avatar, ModalSheet, VerificationBadge } from '../components/UI';
 import { useApp } from '../context/AppContext';
 import {
   evaluatePasswordStrength,
@@ -26,11 +27,14 @@ export const MonCompteScreen: React.FC = () => {
   const {
     lang,
     setLang,
+    theme,
+    setTheme,
     t,
     user,
     allMembers,
     catalogs,
     updateUser,
+    saveAvatarSelection,
     updatePrivacy,
     updateNotificationPreferences,
     addUserSkill,
@@ -56,6 +60,10 @@ export const MonCompteScreen: React.FC = () => {
   } = useApp();
 
   const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [avatarDraft, setAvatarDraft] = useState<string | undefined>(user.avatarUrl);
+  const [savingAvatar, setSavingAvatar] = useState(false);
+  const [avatarSaveError, setAvatarSaveError] = useState('');
   const [privateInfoOpen, setPrivateInfoOpen] = useState(false);
   const [experiencesOpen, setExperiencesOpen] = useState(false);
   const [skillsModalOpen, setSkillsModalOpen] = useState(false);
@@ -481,9 +489,28 @@ export const MonCompteScreen: React.FC = () => {
       <section className="bg-surface border border-border rounded-[16px] p-6 flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-14 h-14 rounded-full bg-primary-tint text-on-primary-tint border border-border flex items-center justify-center shrink-0">
-              <span className="font-title text-[16px] font-semibold">{user.initials}</span>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setAvatarDraft(user.avatarUrl);
+                setAvatarModalOpen(true);
+              }}
+              aria-label={lang === 'fr' ? 'Choisir un avatar anonyme' : 'Choose an anonymous avatar'}
+              className="relative rounded-full shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Avatar
+                src={user.avatarUrl}
+                initials={user.initials}
+                alt={user.pseudonym}
+                size="lg"
+              />
+              <span
+                className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-surface border border-border text-primary flex items-center justify-center shadow-xs group-hover:bg-primary group-hover:text-on-primary transition-colors"
+                aria-hidden="true"
+              >
+                <span className="material-symbols-outlined text-[14px]">palette</span>
+              </span>
+            </button>
             <div className="flex flex-col gap-0.5 min-w-0">
               <h1 className="font-headline text-[20px] leading-[28px] font-semibold text-on-surface truncate">
                 {user.pseudonym}
@@ -494,23 +521,41 @@ export const MonCompteScreen: React.FC = () => {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setPseudoDraft(user.pseudonym);
-              setTaglineDraft(user.tagline);
-              setDomainDraft(user.domain);
-              setYearsExpDraft(String(user.yearsExperience ?? 0));
-              setBioDraft(user.bio);
-              setSectorsDraftList(user.sectors);
-              setCustomSectorDraft('');
-              setInterestsDraft(user.interests.join(', '));
-              setEditProfileOpen(true);
-            }}
-            className="min-h-[40px] px-3.5 py-1.5 rounded-[12px] bg-surface border border-border text-on-surface font-label text-[12px] font-semibold hover:bg-surface-container-low shrink-0"
-          >
-            {t('edit')}
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setAvatarDraft(user.avatarUrl);
+                setAvatarModalOpen(true);
+              }}
+              className="min-h-[40px] px-3 py-1.5 rounded-[12px] bg-primary-tint text-on-primary-tint font-label text-[12px] font-semibold hover:opacity-90 inline-flex items-center gap-1.5 shrink-0"
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                face_retouching_natural
+              </span>
+              <span className="hidden sm:inline">
+                {lang === 'fr' ? 'Avatar' : 'Avatar'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPseudoDraft(user.pseudonym);
+                setAvatarDraft(user.avatarUrl);
+                setTaglineDraft(user.tagline);
+                setDomainDraft(user.domain);
+                setYearsExpDraft(String(user.yearsExperience ?? 0));
+                setBioDraft(user.bio);
+                setSectorsDraftList(user.sectors);
+                setCustomSectorDraft('');
+                setInterestsDraft(user.interests.join(', '));
+                setEditProfileOpen(true);
+              }}
+              className="min-h-[40px] px-3.5 py-1.5 rounded-[12px] bg-surface border border-border text-on-surface font-label text-[12px] font-semibold hover:bg-surface-container-low shrink-0"
+            >
+              {t('edit')}
+            </button>
+          </div>
         </div>
 
         {user.tagline && (
@@ -1024,6 +1069,36 @@ export const MonCompteScreen: React.FC = () => {
         title={lang === 'fr' ? 'Modifier mon profil anonyme' : 'Edit anonymous profile'}
       >
         <form noValidate onSubmit={handleSaveProfile} className="flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-3 p-3 rounded-[12px] bg-surface-container-low border border-border">
+            <div className="flex items-center gap-3 min-w-0">
+              <Avatar
+                src={user.avatarUrl}
+                initials={user.initials}
+                alt={user.pseudonym}
+                size="md"
+              />
+              <div className="flex flex-col min-w-0">
+                <span className="font-label text-[12px] font-semibold text-on-surface">
+                  {lang === 'fr' ? 'Avatar anonyme' : 'Anonymous avatar'}
+                </span>
+                <span className="font-body text-[11.5px] text-on-surface-variant truncate">
+                  {lang === 'fr' ? '70 modèles pré-enregistrés' : '70 pre-built designs'}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setAvatarDraft(user.avatarUrl);
+                setEditProfileOpen(false);
+                setAvatarModalOpen(true);
+              }}
+              className="min-h-[36px] px-3 rounded-[10px] bg-surface border border-border font-label text-[12px] font-semibold text-primary hover:bg-surface-container shrink-0"
+            >
+              {lang === 'fr' ? 'Choisir' : 'Choose'}
+            </button>
+          </div>
+
           <div className="flex flex-col gap-1">
             <label htmlFor="edit-pseudo" className="font-label text-[12px] font-semibold text-on-surface">
               {lang === 'fr' ? 'Pseudonyme' : 'Pseudonym'}
@@ -1203,6 +1278,103 @@ export const MonCompteScreen: React.FC = () => {
             {lang === 'fr' ? 'Enregistrer' : 'Save'}
           </button>
         </form>
+      </ModalSheet>
+
+      {/* Modal: Choose Anonymous Preset Avatar (70 models) */}
+      <ModalSheet
+        open={avatarModalOpen}
+        onClose={() => {
+          if (!savingAvatar) {
+            setAvatarModalOpen(false);
+            setAvatarSaveError('');
+          }
+        }}
+        title={lang === 'fr' ? 'Choisir un avatar anonyme (70 modèles)' : 'Choose an anonymous avatar (70 presets)'}
+      >
+        <div className="flex flex-col gap-4">
+          <AvatarPicker
+            lang={lang}
+            value={avatarDraft}
+            initials={user.initials}
+            pseudonym={user.pseudonym}
+            onChange={(next) => {
+              setAvatarDraft(next);
+              setAvatarSaveError('');
+            }}
+          />
+          {avatarSaveError && (
+            <p
+              className="rounded-[10px] bg-error-tint text-on-error-tint px-3.5 py-2.5 font-label text-[12px]"
+              role="alert"
+            >
+              {avatarSaveError}
+            </p>
+          )}
+          <div className="flex items-center gap-2.5 pt-1">
+            <button
+              type="button"
+              disabled={savingAvatar}
+              onClick={() => {
+                setAvatarModalOpen(false);
+                setAvatarSaveError('');
+              }}
+              className="flex-1 min-h-[44px] rounded-[12px] bg-surface border border-border font-label text-[13px] font-semibold text-on-surface hover:bg-surface-container-low disabled:opacity-60"
+            >
+              {lang === 'fr' ? 'Annuler' : 'Cancel'}
+            </button>
+            <button
+              type="button"
+              disabled={savingAvatar}
+              onClick={async () => {
+                setSavingAvatar(true);
+                setAvatarSaveError('');
+                try {
+                  const res = await saveAvatarSelection(avatarDraft);
+                  if (!res.ok) {
+                    setAvatarSaveError(
+                      res.error ||
+                        (lang === 'fr'
+                          ? 'Impossible d’enregistrer cet avatar sur votre compte.'
+                          : 'Unable to save this avatar to your account.')
+                    );
+                    return;
+                  }
+                  setAvatarModalOpen(false);
+                  if (res.persistedRemotely) {
+                    showToast(
+                      lang === 'fr'
+                        ? 'Avatar enregistré et synchronisé sur tous vos appareils'
+                        : 'Avatar saved and synced across all your devices'
+                    );
+                  } else if (res.queuedOffline) {
+                    showToast(
+                      lang === 'fr'
+                        ? 'Avatar enregistré sur cet appareil (synchronisation auto en ligne)'
+                        : 'Avatar saved locally (will sync automatically when online)'
+                    );
+                  } else {
+                    showToast(
+                      lang === 'fr'
+                        ? 'Avatar mémorisé sur cet appareil'
+                        : 'Avatar saved on this device'
+                    );
+                  }
+                } finally {
+                  setSavingAvatar(false);
+                }
+              }}
+              className="flex-1 min-h-[44px] rounded-[12px] bg-primary text-on-primary font-label text-[13px] font-semibold hover:bg-primary-dark disabled:opacity-60"
+            >
+              {savingAvatar
+                ? lang === 'fr'
+                  ? 'Enregistrement...'
+                  : 'Saving...'
+                : lang === 'fr'
+                  ? 'Appliquer cet avatar'
+                  : 'Apply avatar'}
+            </button>
+          </div>
+        </div>
       </ModalSheet>
 
       {/* Modal: Private Personal Info (Real Identity for Reveal) */}
@@ -1425,7 +1597,7 @@ export const MonCompteScreen: React.FC = () => {
                 type="checkbox"
                 checked={expIsCurrent}
                 onChange={(e) => setExpIsCurrent(e.target.checked)}
-                className="w-4 h-4 accent-[#133D2A]"
+                className="w-4 h-4 accent-primary"
               />
               <span className="font-body text-[13px] text-on-surface">
                 {lang === 'fr' ? 'Poste actuellement occupé' : 'Current position'}
@@ -1956,7 +2128,7 @@ export const MonCompteScreen: React.FC = () => {
                   type="checkbox"
                   checked={user.privacy[opt.key]}
                   onChange={(e) => updatePrivacy({ [opt.key]: e.target.checked })}
-                  className="w-5 h-5 accent-[#133D2A]"
+                  className="w-5 h-5 accent-primary"
                 />
               </label>
             ))}
@@ -1990,7 +2162,7 @@ export const MonCompteScreen: React.FC = () => {
                       },
                     })
                   }
-                  className="w-5 h-5 accent-[#133D2A]"
+                  className="w-5 h-5 accent-primary"
                 />
               </label>
             ))}
@@ -2072,6 +2244,52 @@ export const MonCompteScreen: React.FC = () => {
             </div>
           </div>
 
+          {/* Appearance: Light (default) / Dark */}
+          <div className="flex items-center justify-between gap-3 pt-3 border-t border-border">
+            <div className="flex flex-col gap-0.5">
+              <span className="font-label text-[14px] font-semibold text-on-surface">
+                {t('appearanceLabel')}
+              </span>
+              <span className="font-body text-[12px] text-on-surface-variant">
+                {lang === 'fr'
+                  ? 'Mode clair par défaut, ou sombre selon votre confort'
+                  : 'Light mode by default, or dark for low-light comfort'}
+              </span>
+            </div>
+            <div
+              role="group"
+              aria-label={t('appearanceLabel')}
+              className="inline-flex bg-surface-container-low border border-border rounded-full p-1 shrink-0"
+            >
+              <button
+                type="button"
+                onClick={() => setTheme('light')}
+                aria-pressed={theme === 'light'}
+                className={`px-3 py-1 rounded-full font-label text-[12px] font-semibold inline-flex items-center gap-1 whitespace-nowrap ${
+                  theme === 'light' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                  light_mode
+                </span>
+                <span>{t('themeLight')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme('dark')}
+                aria-pressed={theme === 'dark'}
+                className={`px-3 py-1 rounded-full font-label text-[12px] font-semibold inline-flex items-center gap-1 whitespace-nowrap ${
+                  theme === 'dark' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                  dark_mode
+                </span>
+                <span>{t('themeDark')}</span>
+              </button>
+            </div>
+          </div>
+
           {/* Device Push & Install Capabilities */}
           <div className="flex flex-col gap-3 pt-3 border-t border-border">
             <span className="font-label text-[12px] font-semibold text-on-surface-variant">
@@ -2107,7 +2325,7 @@ export const MonCompteScreen: React.FC = () => {
                       [n.key]: e.target.checked,
                     })
                   }
-                  className="w-5 h-5 accent-[#133D2A]"
+                  className="w-5 h-5 accent-primary"
                 />
               </label>
             ))}
@@ -2149,7 +2367,7 @@ export const MonCompteScreen: React.FC = () => {
                         : 'Temporary tab-only session enabled'
                   );
                 }}
-                className="mt-1 w-5 h-5 accent-[#133D2A] shrink-0"
+                className="mt-1 w-5 h-5 accent-primary shrink-0"
               />
             </label>
           </div>
@@ -2301,7 +2519,7 @@ export const MonCompteScreen: React.FC = () => {
                       setSettingsModalOpen(false);
                       deleteAccount();
                     }}
-                    className="flex-1 min-h-[38px] rounded-[10px] bg-error text-white font-label text-[12px] font-semibold"
+                    className="flex-1 min-h-[38px] rounded-[10px] bg-error text-on-error font-label text-[12px] font-semibold"
                   >
                     {lang === 'fr' ? 'Confirmer la suppression' : 'Confirm deletion'}
                   </button>
